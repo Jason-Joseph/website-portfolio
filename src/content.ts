@@ -11,6 +11,25 @@ export interface Profile {
   title: string;
   tagline: string;
   photoPath: string;
+  /** Site headline (v2 hardcodes it in index.html; v3 reads it from here). */
+  headline: { line1: string; line2: string };
+  /** Domain line shown in the v3 hero eyebrow. */
+  domain: string;
+}
+
+/** One result row in the v3 hero's career.sql panel. */
+export interface PanelRow {
+  value: string;
+  label: string;
+  source: string;
+}
+
+/** One query the v3 panel types. Every `value` must appear in experience/education. */
+export interface PanelQuery {
+  tab: string;
+  sql: string;
+  meta: string;
+  rows: PanelRow[];
 }
 
 export interface ExperienceItem {
@@ -59,6 +78,10 @@ export interface ProjectItem {
   kind: "data" | "ai";
   /** Told in full by the <Signal> featured story, so it renders no row. */
   story?: boolean;
+  /** v3-only overrides, preferred by v3 when present (v2 ignores them). */
+  descriptionV3?: string;
+  tagsV3?: string[];
+  imageV3?: string;
 }
 
 export interface Contact {
@@ -81,7 +104,43 @@ export const content = {
     tagline:
       "Two years of fintech and banking analytics across Singapore and Indonesia — KPI dashboards and alerts that inform pricing, product, and partnership decisions.",
     photoPath: "/jason-2026-08.jpg",
+    headline: { line1: "Numbers made legible.", line2: "Decisions made easier." },
+    domain: "Fintech & Banking",
   } satisfies Profile,
+
+  // v3 hero panel. Values are copied from the experience highlights and
+  // education below; tests/v3/content.test.ts fails if one drifts.
+  queryPanel: [
+    {
+      tab: "kpay",
+      sql: "SELECT impact FROM kpay;",
+      meta: "Singapore · 2025–26",
+      rows: [
+        { value: "10,000+", label: "merchants analysed with SQL and Python", source: "programme strategy" },
+        { value: "~21%", label: "average GPV growth supported", source: "pricing & routing" },
+        { value: "500+", label: "merchants on automated GPV alerts", source: "Apps Script" },
+      ],
+    },
+    {
+      tab: "bca",
+      sql: "SELECT impact FROM bca;",
+      meta: "Jakarta · 2023–25",
+      rows: [
+        { value: "200,000", label: "high-net-worth customers profiled", source: "Power BI · Excel" },
+        { value: "~10%", label: "average YoY sales uplift identified", source: "partner analytics" },
+        { value: "20+", label: "merchant partners analysed", source: "transaction data" },
+      ],
+    },
+    {
+      tab: "education",
+      sql: "SELECT * FROM education;",
+      meta: "2020–26",
+      rows: [
+        { value: "First Class", label: "BSc Data Science & Business Analytics", source: "Univ. of London · LSE" },
+        { value: "4.6 / 5.0", label: "Master of Communication, Data", source: "NUS" },
+      ],
+    },
+  ] satisfies PanelQuery[],
 
   about: {
     lead: "I turn messy, real-world data into insight people can act on.",
@@ -124,6 +183,13 @@ export const content = {
     bestIndex: 5,
     /** Y-axis ceiling. Baseline is always zero — never truncate it. */
     axisMax: 50,
+    /** v3's story lines: v2's beats without the city sentence. */
+    lines: {
+      lead: "Two years of US domestic aviation.",
+      axis: "Average total delay, by day of week.",
+      worst: "Friday is the worst day to fly.",
+      best: "Saturday is calmest. By six minutes. The day barely matters. That's the finding.",
+    },
     method:
       "Python, pandas, scikit-learn. 11.7M rows cleaned and grouped. Four models benchmarked, Random Forest best at R² 0.975.",
     notebook:
@@ -270,6 +336,9 @@ export const content = {
       imageAlt: "Hero of this portfolio: numbers made legible, decisions made easier",
       badge: "You're on it",
       kind: "ai",
+      descriptionV3:
+        "The site you're on: a dark, type-led page whose centrepiece is a SQL console that types queries against this career and answers with the figures from the CV. Built in TypeScript on Vite and shipped end-to-end with Claude Code.",
+      tagsV3: ["Claude Code", "TypeScript", "Vite"],
     },
     {
       index: "05",
