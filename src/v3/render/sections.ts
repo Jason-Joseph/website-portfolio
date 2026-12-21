@@ -1,0 +1,66 @@
+import { esc, type Content } from "./esc";
+
+const CV_PATH = "/Jason-Joseph-Tjiadi-CV.pdf";
+const FIGURE = /~?\d[\d,]*\+?%?/;
+
+/** Mono section label, e.g. `// experience`. */
+export function sectionLabel(text: string): string {
+  return `<p class="label">// ${esc(text)}</p>`;
+}
+
+/** Escape a highlight and set its first figure large. */
+function withFigure(text: string): string {
+  return esc(text).replace(FIGURE, (m) => `<b class="fig">${m}</b>`);
+}
+
+export function renderExperience(c: Content): string {
+  const cards = c.experience
+    .map(
+      (e) => `<article class="job">
+    <header>
+      <img src="${esc(e.logo)}" alt="" width="36" height="36" loading="lazy" />
+      <div><h3>${esc(e.role)}</h3><p class="org">${esc(e.shortName)} · ${esc(e.company)}</p></div>
+      <p class="when">${esc(e.dates)}<br />${esc(e.location)}</p>
+    </header>
+    <ul>${e.highlights.map((h) => `<li>${withFigure(h)}</li>`).join("")}</ul>
+  </article>`,
+    )
+    .join("\n");
+  return `<section class="sec" id="experience">${sectionLabel("experience")}<h2>Experience</h2><div class="jobs">${cards}</div></section>`;
+}
+
+export function renderSkills(c: Content): string {
+  const groups = c.skills
+    .map(
+      (s) =>
+        `<div class="skill"><h3>${esc(s.category)}</h3><ul class="tags">${s.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`,
+    )
+    .join("");
+  return `<section class="sec" id="skills">${sectionLabel("skills")}<h2>Skills</h2><div class="skills">${groups}</div></section>`;
+}
+
+export function renderEducation(c: Content): string {
+  const rows = c.education
+    .map(
+      (e) => `<div class="edu">
+    <div><h3>${esc(e.institution)}</h3><p>${esc(e.degree)}</p><p class="detail">${esc(e.details)}</p></div>
+    <p class="when">${esc(e.dates)}</p>
+  </div>`,
+    )
+    .join("");
+  return `<section class="sec" id="education">${sectionLabel("education")}<h2>Education</h2>${rows}</section>`;
+}
+
+export function renderContact(c: Content): string {
+  const { email, linkedin, github } = c.contact;
+  const links: ReadonlyArray<[string, string, string]> = [
+    ["Email", `mailto:${email}`, email],
+    ["LinkedIn", linkedin, linkedin.replace(/^https?:\/\//, "")],
+    ["GitHub", github, github.replace(/^https?:\/\//, "")],
+    ["CV", CV_PATH, "Download PDF"],
+  ];
+  const items = links
+    .map(([k, href, text]) => `<li><span>${k}</span><a href="${esc(href)}"${k === "CV" ? " download" : ""}>${esc(text)}</a></li>`)
+    .join("");
+  return `<section class="sec contact" id="contact">${sectionLabel("contact")}<h2>${esc("Let's talk.")}</h2><ul class="links-list">${items}</ul></section>`;
+}
