@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>v3 · Row 2 sample — Query</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #08090b; --ink: #f2f2f0; --soft: #a3a6ad; --mute: #6b6f78;
+    --hair: rgba(255, 255, 255, 0.08); --hair-2: rgba(255, 255, 255, 0.14);
+    --glow: 154, 182, 255; /* one cool light source */
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  body { font: 400 16px/1.6 var(--sans); overflow-x: clip; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- atmosphere ---------- */
+  .grid {
+    position: fixed; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--hair) 1px, transparent 1px), linear-gradient(90deg, var(--hair) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 0%, #000 30%, transparent 75%);
+    opacity: 0.55;
+  }
+  .grid-lit { /* brighter grid revealed only under the cursor */
+    position: fixed; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(var(--glow), 0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--glow), 0.35) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%);
+  }
+  .beam {
+    position: absolute; left: 50%; top: -260px; width: 1100px; height: 720px; transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(var(--glow), 0.28), rgba(var(--glow), 0.06) 55%, transparent);
+    filter: blur(30px); pointer-events: none;
+  }
+  .grain { position: fixed; inset: -50%; pointer-events: none; opacity: 0.06; z-index: 50;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  /* ---------- nav ---------- */
+  nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 22px clamp(20px, 4vw, 48px); transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s; border-bottom: 1px solid transparent; }
+  nav.scrolled { background: rgba(8, 9, 11, 0.72); backdrop-filter: blur(14px) saturate(1.2); border-bottom-color: var(--hair); }
+  .mark { font: 500 15px/1 var(--sans); letter-spacing: 0.02em; display: flex; align-items: center; gap: 10px; }
+  .mark i { width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(135deg, #fff, #8d93a1); display: inline-block; }
+  .links { display: flex; gap: 6px; padding: 5px; border: 1px solid var(--hair); border-radius: 999px; background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(10px); }
+  .links a { font-size: 13px; color: var(--soft); padding: 6px 14px; border-radius: 999px; transition: color 0.3s, background 0.3s; }
+  .links a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 999px; font: 500 14px/1 var(--sans); transition: transform 0.4s var(--out), background 0.3s, border-color 0.3s; will-change: transform; }
+  .btn-solid { background: var(--ink); color: #0a0a0b; }
+  .btn-ghost { border: 1px solid var(--hair-2); color: var(--ink); }
+  .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.35); }
+  .btn-sm { height: 36px; padding: 0 16px; font-size: 13px; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 100vh; padding: 150px 20px 0; text-align: center; overflow: hidden; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 400 12px/1 var(--mono); color: var(--soft); padding: 8px 14px; border: 1px solid var(--hair); border-radius: 999px; background: rgba(255, 255, 255, 0.02); }
+  .eyebrow b { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--glow)); box-shadow: 0 0 10px rgb(var(--glow)); }
+  h1 { font: 400 clamp(52px, 8.4vw, 124px)/0.98 var(--serif); letter-spacing: -0.025em; margin: 26px auto 0; max-width: 1100px; color: var(--ink); }
+  h1 em { font-style: italic; }
+  /* Gradient lives on each word: the per-word blur/transform layers break a parent-level text clip. */
+  h1 .w { display: inline-block; padding-bottom: 0.06em; background: linear-gradient(180deg, #ffffff 35%, #9ea2ab); -webkit-background-clip: text; background-clip: text; color: transparent;
+          opacity: 0; filter: blur(12px); transform: translateY(18px); animation: rise 1.1s var(--out) forwards; }
+  @keyframes rise { to { opacity: 1; filter: blur(0); transform: none; } }
+  .sub { max-width: 560px; margin: 26px auto 0; color: var(--soft); font-size: 17px; opacity: 0; animation: fade 1s 0.9s var(--out) forwards; }
+  .sub strong { color: var(--ink); font-weight: 500; }
+  .ctas { display: flex; gap: 12px; justify-content: center; margin-top: 32px; opacity: 0; animation: fade 1s 1.05s var(--out) forwards; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- centrepiece: query panel ---------- */
+  .stage { perspective: 1600px; margin: 56px auto 0; width: min(1080px, 100%); opacity: 0; animation: fade 1.4s 1.25s var(--out) forwards; }
+  .panel {
+    position: relative; border-radius: 18px; text-align: left; overflow: hidden;
+    background: linear-gradient(180deg, rgba(26, 28, 34, 0.86), rgba(14, 15, 18, 0.92));
+    border: 1px solid var(--hair-2);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 40px 120px -20px rgba(var(--glow), 0.25), 0 30px 80px rgba(0, 0, 0, 0.7);
+    transform: rotateX(var(--rx, 24deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 0.92));
+    transform-origin: 50% 0%; will-change: transform;
+  }
+  .panel::before { /* rim light along the top edge */
+    content: ""; position: absolute; inset: 0 0 auto; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(var(--glow), 0.9), transparent);
+  }
+  .sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(500px circle at var(--px, 50%) var(--py, 0%), rgba(255, 255, 255, 0.07), transparent 60%); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--hair); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); }
+  .bar span { margin-left: auto; margin-right: auto; font: 400 12px/1 var(--mono); color: var(--mute); }
+  .query { display: flex; align-items: center; gap: 12px; padding: 22px 26px; border-bottom: 1px solid var(--hair); font: 400 17px/1 var(--mono); }
+  .query .prompt { color: rgb(var(--glow)); }
+  .caret { display: inline-block; width: 9px; height: 20px; background: var(--ink); margin-left: 2px; vertical-align: -4px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .query .meta { margin-left: auto; font-size: 11px; color: var(--mute); }
+  .rows { padding: 10px 12px 16px; min-height: 236px; }
+  .row { display: grid; grid-template-columns: 200px 1fr auto; align-items: baseline; gap: 20px; padding: 14px 14px; border-radius: 10px;
+         opacity: 0; transform: translateY(6px); transition: opacity 0.5s var(--out), transform 0.5s var(--out), background 0.3s; }
+  .row.on { opacity: 1; transform: none; }
+  .row:hover { background: rgba(255, 255, 255, 0.04); }
+  .row .num { font: 400 40px/1 var(--serif); letter-spacing: -0.01em; }
+  .row .lbl { color: var(--soft); font-size: 15px; }
+  .row .src { font: 400 11px/1 var(--mono); color: var(--mute); }
+  .tabs { display: flex; gap: 6px; padding: 12px 18px; border-top: 1px solid var(--hair); font: 400 11px/1 var(--mono); color: var(--mute); }
+  .tabs span { padding: 6px 10px; border-radius: 6px; }
+  .tabs span.on { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+
+  .after { height: 120vh; }
+  @media (max-width: 720px) {
+    .links { display: none; }
+    .hero { padding-top: 130px; }
+    .row { grid-template-columns: 1fr; gap: 4px; }
+    .query { font-size: 14px; }
+    .query .meta { display: none; }
+    .eyebrow { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1 .w, .sub, .ctas, .stage { animation: none; opacity: 1; filter: none; transform: none; }
+    .caret { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grid"></div>
+<div class="grid-lit"></div>
+<div class="grain"></div>
+
+<nav>
+  <a class="mark" href="#"><i></i>Jason Joseph Tjiadi</a>
+  <div class="links"><a href="#">Experience</a><a href="#">Work</a><a href="#">The Signal</a><a href="#">Skills</a></div>
+  <a class="btn btn-solid btn-sm magnetic" href="mailto:jjtjiadi02@gmail.com">Email me</a>
+</nav>
+
+<section class="hero">
+  <div class="beam"></div>
+  <span class="eyebrow"><b></b>Data Analyst · Fintech &amp; Banking · Singapore</span>
+  <h1 id="headline">Numbers made legible. <em>Decisions made easier.</em></h1>
+  <p class="sub"><strong>Jason Joseph Tjiadi.</strong> Two years of fintech and banking analytics across Singapore and Indonesia.</p>
+  <div class="ctas">
+    <a class="btn btn-solid magnetic" href="mailto:jjtjiadi02@gmail.com">Email me</a>
+    <a class="btn btn-ghost magnetic" href="#">Download CV ↓</a>
+  </div>
+
+  <div class="stage">
+    <div class="panel" id="panel">
+      <div class="sheen"></div>
+      <div class="bar"><i></i><i></i><i></i><span>career.sql</span></div>
+      <div class="query"><span class="prompt">›</span><span id="typed"></span><span class="caret"></span><span class="meta" id="meta"></span></div>
+      <div class="rows" id="rows"></div>
+      <div class="tabs" id="tabs"><span>kpay</span><span>bca</span><span>education</span></div>
+    </div>
+  </div>
+</section>
+<div class="after"></div>
+
+<script>
+// Figures copied unchanged from content.ts.
+const QUERIES = [
+  { tab: 0, sql: "SELECT impact FROM kpay;", meta: "Singapore · 2025–26", rows: [
+    ["10,000+", "merchants analysed with SQL and Python", "programme strategy"],
+    ["~21%", "average GPV growth supported", "pricing & routing"],
+    ["500+", "merchants on automated GPV alerts", "Apps Script"],
+  ] },
+  { tab: 1, sql: "SELECT impact FROM bca;", meta: "Jakarta · 2023–25", rows: [
+    ["200,000", "high-net-worth customers profiled", "Power BI · Excel"],
+    ["~10%", "average YoY sales uplift identified", "partner analytics"],
+    ["20+", "merchant partners analysed", "transaction data"],
+  ] },
+  { tab: 2, sql: "SELECT * FROM education;", meta: "2020–26", rows: [
+    ["First Class", "BSc Data Science & Business Analytics", "Univ. of London · LSE"],
+    ["4.6 / 5.0", "Master of Communication, Data", "NUS"],
+  ] },
+];
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TYPE_MS = 38, HOLD_MS = 4200, ROW_STAGGER_MS = 140;
+
+// Headline: wrap each word so it can rise in on its own beat.
+(function splitHeadline() {
+  const h = document.getElementById("headline");
+  let i = 0;
+  const wrap = (node) => {
+    [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part.trim()) { frag.appendChild(document.createTextNode(part)); return; }
+          const s = document.createElement("span");
+          s.className = "w"; s.textContent = part; s.style.animationDelay = `${0.08 * i++ + 0.1}s`;
+          frag.appendChild(s);
+        });
+        n.replaceWith(frag);
+      } else wrap(n);
+    });
+  };
+  wrap(h);
+})();
+
+// Query panel: type a query, then reveal its rows.
+const typed = document.getElementById("typed"), rowsEl = document.getElementById("rows");
+const metaEl = document.getElementById("meta"), tabs = [...document.querySelectorAll("#tabs span")];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function play(q) {
+  tabs.forEach((t, i) => t.classList.toggle("on", i === q.tab));
+  rowsEl.innerHTML = ""; metaEl.textContent = "";
+  typed.textContent = "";
+  if (REDUCE) typed.textContent = q.sql;
+  else for (const ch of q.sql) { typed.textContent += ch; await sleep(TYPE_MS); }
+  metaEl.textContent = `${q.rows.length} rows · ${q.meta}`;
+  q.rows.forEach(([num, lbl, src], i) => {
+    const r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = `<span class="num">${num}</span><span class="lbl">${lbl}</span><span class="src">${src}</span>`;
+    rowsEl.appendChild(r);
+    setTimeout(() => r.classList.add("on"), REDUCE ? 0 : 120 + i * ROW_STAGGER_MS);
+  });
+}
+(async function loop() {
+  await sleep(REDUCE ? 0 : 1700);
+  for (let i = 0; ; i = (i + 1) % QUERIES.length) { await play(QUERIES[i]); await sleep(HOLD_MS); }
+})();
+
+// Cursor: lit grid, panel tilt + sheen, magnetic buttons.
+const root = document.documentElement, panel = document.getElementById("panel"), nav = document.querySelector("nav");
+let tiltX = 0, tiltY = 0, targetX = 0, targetY = 0;
+addEventListener("pointermove", (e) => {
+  root.style.setProperty("--mx", `${e.clientX}px`);
+  root.style.setProperty("--my", `${e.clientY}px`);
+  targetY = (e.clientX / innerWidth - 0.5) * 6;
+  targetX = (e.clientY / innerHeight - 0.5) * -4;
+  const b = panel.getBoundingClientRect();
+  panel.style.setProperty("--px", `${e.clientX - b.left}px`);
+  panel.style.setProperty("--py", `${e.clientY - b.top}px`);
+});
+document.querySelectorAll(".magnetic").forEach((el) => {
+  el.addEventListener("pointermove", (e) => {
+    const b = el.getBoundingClientRect();
+    el.style.transform = `translate(${(e.clientX - b.left - b.width / 2) * 0.25}px, ${(e.clientY - b.top - b.height / 2) * 0.35}px)`;
+  });
+  el.addEventListener("pointerleave", () => (el.style.transform = ""));
+});
+
+// Scroll: the panel lifts from its tilt to face the reader.
+function frame() {
+  const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.6)));
+  const ease = 1 - Math.pow(1 - p, 3);
+  tiltX += (targetX - tiltX) * 0.08; tiltY += (targetY - tiltY) * 0.08;
+  const motion = REDUCE ? 0 : 1;
+  panel.style.setProperty("--rx", `${(24 * (1 - ease) + tiltX * motion).toFixed(2)}deg`);
+  panel.style.setProperty("--ry", `${(tiltY * motion).toFixed(2)}deg`);
+  panel.style.setProperty("--sc", (0.92 + 0.08 * ease).toFixed(3));
+  nav.classList.toggle("scrolled", scrollY > 24);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
