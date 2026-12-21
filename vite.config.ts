@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import content from './src/content'
+import { renderPage } from './src/v3/render/page'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string)
 
@@ -20,10 +21,23 @@ const prefillHero = {
   },
 }
 
+// v3 is fully rendered at build time from content.ts, so /v3/ is complete
+// HTML before any script runs. Only v3/index.html is touched.
+const prefillV3 = {
+  name: 'prefill-v3',
+  transformIndexHtml(html: string, ctx: { filename: string }) {
+    if (!ctx.filename.replace(/\\/g, '/').endsWith('v3/index.html')) return html
+    return html.replace('<!--v3:page-->', renderPage(content))
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), prefillHero],
-  // The three.js city is one lazy chunk loaded after the page is readable,
-  // so its size does not block first paint.
-  build: { chunkSizeWarningLimit: 700 },
+  plugins: [react(), prefillHero, prefillV3],
+  build: {
+    // The three.js city is one lazy chunk loaded after the page is readable,
+    // so its size does not block first paint.
+    chunkSizeWarningLimit: 700,
+    rollupOptions: { input: { main: 'index.html', v3: 'v3/index.html' } },
+  },
 })

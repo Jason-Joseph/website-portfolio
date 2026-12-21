@@ -1,0 +1,15 @@
+:root {
+  --bg: #08090b;
+  --ink: #f2f2f0;
+  --soft: #a3a6ad;
+  --mute: #6b6f78;
+  --hair: rgba(255, 255, 255, 0.08);
+  --hair-2: rgba(255, 255, 255, 0.14);
+  --glow: 154, 182, 255; /* the one accent light */
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(20px, 4vw, 48px);
+  --max: 1080px;
+}

@@ -1,0 +1,13 @@
+import type { Content } from "./esc";
+import { renderNav, renderFooter } from "./chrome";
+
+/** The full v3 page body, baked into v3/index.html at build time. */
+export function renderPage(c: Content): string {
+  const sections: string[] = [];
+  return [
+    `<div class="grid" aria-hidden="true"></div><div class="grid-lit" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>`,
+    renderNav(c),
+    `<main id="top">${sections.join("\n")}</main>`,
+    renderFooter(c),
+  ].join("\n");
+}
