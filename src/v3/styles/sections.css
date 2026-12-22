@@ -20,7 +20,12 @@
 .job .fig { font: inherit; font-weight: 500; letter-spacing: 0; color: var(--ink); padding-bottom: 1px; background: linear-gradient(90deg, rgba(var(--glow), 0.9), rgba(var(--glow), 0.25)) 0 100% / 100% 1px no-repeat; text-shadow: 0 0 18px rgba(var(--glow), 0.35); }
 
 /* ---------- skills ---------- */
-.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 32px; }
+/* One row of cards inside the content width; skills.ts drifts it sideways on scroll. */
+.skill-track { overflow: hidden; margin: 0 calc(var(--pad) * -0.5); padding: 6px calc(var(--pad) * 0.5); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent); }
+.skill-row { display: flex; gap: 20px; width: max-content; will-change: transform; }
+.skill-card { flex: none; width: 320px; display: grid; align-content: start; gap: 6px; padding: 26px; border: 1px solid var(--hair); border-radius: 18px; background: rgba(255, 255, 255, 0.02); }
+.skill-card .n { font: 400 11px/1 var(--mono); color: rgb(var(--glow)); }
+.skill-card h3 { margin-top: 18px; font: 400 26px/1.1 var(--serif); letter-spacing: -0.01em; }
 .tags { list-style: none; padding: 0; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 .tags li { font: 400 12px/1.4 var(--mono); color: var(--soft); padding: 6px 10px; border: 1px solid var(--hair); border-radius: 8px; overflow-wrap: anywhere; }
 
@@ -99,6 +104,11 @@ html.js-motion:not(.reduced) .chart:not(.grown) .bar-col .v { opacity: 0; }
   .sec { padding-top: 96px; }
   .chart { height: 260px; }
   .bars { gap: 6px; }
+  /* Phones: a native swipe with snap points instead of the scroll drift. */
+  .skill-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; margin: 0 calc(var(--pad) * -1); padding: 6px var(--pad); scroll-padding: 0 var(--pad); }
+  .skill-track::-webkit-scrollbar { display: none; }
+  .skill-row { transform: none !important; }
+  .skill-card { width: 78vw; max-width: 320px; scroll-snap-align: start; }
   .job { padding: 22px; }
   .job header { grid-template-columns: 36px 1fr; }
   .job .when { grid-column: 2; text-align: left; }

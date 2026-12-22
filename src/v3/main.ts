@@ -17,6 +17,7 @@ import { createPanel } from "./panel";
 import { initEffects } from "./effects";
 import { initConsole } from "./console";
 import { initChart } from "./chart";
+import { initSkills } from "./skills";
 
 const motion = createMotion(window);
 initEffects(motion);
@@ -32,3 +33,4 @@ if (hero) {
 }
 const work = document.querySelector<HTMLElement>("#work");
 if (work) initChart(work, motion);
+initSkills(motion);

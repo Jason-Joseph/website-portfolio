@@ -34,13 +34,13 @@ export function renderExperience(c: Content): string {
 }
 
 export function renderSkills(c: Content): string {
-  const groups = c.skills
+  const cards = c.skills
     .map(
-      (s) =>
-        `<div class="skill"><h3>${esc(s.category)}</h3><ul class="tags">${s.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`,
+      (s, i) =>
+        `<article class="skill-card"><span class="n">${String(i + 1).padStart(2, "0")}</span><h3>${esc(s.category)}</h3><ul class="tags">${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></article>`,
     )
     .join("");
-  return `<section class="sec" id="skills">${sectionLabel("skills")}<h2>Skills</h2><div class="skills">${groups}</div></section>`;
+  return `<section class="sec" id="skills">${sectionLabel("skills")}<h2>Skills</h2><div class="skill-track"><div class="skill-row" id="skill-row">${cards}</div></div></section>`;
 }
 
 export function renderEducation(c: Content): string {
