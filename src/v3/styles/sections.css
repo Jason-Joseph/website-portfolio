@@ -21,7 +21,7 @@
 
 /* ---------- skills ---------- */
 /* One row of cards inside the content width; skills.ts drifts it sideways on scroll. */
-.skill-track { overflow: hidden; margin: 0 calc(var(--pad) * -0.5); padding: 6px calc(var(--pad) * 0.5); -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 92%, transparent); }
+.skill-track { overflow: hidden; margin: 0 calc(var(--pad) * -0.5); padding: 6px calc(var(--pad) * 0.5); -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 56px), transparent); } /* 56px = FADE_PX in skills.ts */
 .skill-row { display: flex; gap: 20px; width: max-content; will-change: transform; }
 .skill-card { position: relative; transition: border-color 0.25s; flex: none; width: 320px; display: grid; align-content: start; gap: 6px; padding: 26px; border: 1px solid var(--hair); border-radius: 18px; background: rgba(255, 255, 255, 0.02); }
 .skill-card:hover { border-color: var(--hair-2); }

@@ -40,3 +40,18 @@ test("count eases to the exact total", () => {
   expect(countFrame(2, 100)).toBe(100);
   expect(countFrame(-1, 100)).toBe(0);
 });
+
+test("before the chart scrolls in, the flight count already reads the exact total", () => {
+  const original = globalThis.IntersectionObserver;
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    disconnect() {}
+  } as unknown as typeof IntersectionObserver;
+  try {
+    mount();
+    expect(q("#flights")!.textContent).toBe("11,759,899");
+    expect(q(".chart")!.classList.contains("grown")).toBe(false);
+  } finally {
+    globalThis.IntersectionObserver = original;
+  }
+});

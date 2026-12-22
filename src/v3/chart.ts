@@ -50,7 +50,6 @@ export function initChart(root: HTMLElement, motion: Motion): void {
     return;
   }
 
-  if (flights && to) flights.textContent = "0";
   const io = new IntersectionObserver(
     (entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;

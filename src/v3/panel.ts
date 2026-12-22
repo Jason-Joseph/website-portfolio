@@ -14,7 +14,7 @@ interface PanelOptions {
 
 export interface Panel {
   start(): Promise<void>;
-  /** Stop for good, leaving the panel exactly as it is: the visitor owns it from now on. */
+  /** Stop for good. A query cut off part-way is shown complete at once; the visitor owns the panel from now on. */
   stop(): void;
 }
 
@@ -35,6 +35,8 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
   const sleep = opts.sleep ?? realSleep;
   let running = false;
   let stopped = false;
+  /** The query being played, so a stop can show it complete instead of half-typed. */
+  let current: number | null = null;
 
   if (!input || !meta || !rows || queries.length === 0) return { start: async () => {}, stop: () => {} };
 
@@ -85,6 +87,7 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
       return;
     }
     for (let i = 0; ; i = (i + 1) % queries.length) {
+      current = i;
       setTab(i);
       const why = await play(queries[i]);
       if (why === "stopped") return;
@@ -106,7 +109,10 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
       }
     },
     stop() {
+      if (stopped) return;
       stopped = true;
+      // Synchronous, so a keystroke right after the stop is never overwritten by the paused cycle.
+      if (running && current !== null) fill(queries[current]);
     },
   };
 }

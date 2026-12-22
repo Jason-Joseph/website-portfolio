@@ -113,3 +113,32 @@ test("phones swipe the skill cards natively, with no drift", async ({ page }) =>
   expect(await track.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
   expect(await page.locator("#skill-row").evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 });
+
+for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
+  test(`every skill card comes fully into view while the row is on screen at ${w}px`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/v3/");
+    // scroll so the row's top sits just under the nav: the row is fully on screen
+    await page.evaluate(() => {
+      const row = document.querySelector<HTMLElement>("#skill-row")!;
+      window.scrollBy(0, row.getBoundingClientRect().top - 100);
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const track = document.querySelector<HTMLElement>(".skill-track")!.getBoundingClientRect();
+          const last = document.querySelector<HTMLElement>(".skill-card:last-child")!.getBoundingClientRect();
+          return track.right - last.right; // room left before the track's right edge
+        }),
+      )
+      .toBeGreaterThanOrEqual(56); // clear of the 56px edge fade
+  });
+}
+
+test("focusing the console mid-animation never leaves it blank", async ({ page }) => {
+  await page.goto("/v3/");
+  await page.waitForTimeout(2000); // the auto-play is now typing the first query
+  await page.focus("#q");
+  await expect(page.locator("#rows .row")).toHaveCount(3);
+  await expect(page.locator("#q")).toHaveValue(/;$/);
+});

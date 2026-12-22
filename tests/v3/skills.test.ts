@@ -1,6 +1,6 @@
 import content from "../../src/content";
 import { renderSkills } from "../../src/v3/render/sections";
-import { driftOffset, initSkills } from "../../src/v3/skills";
+import { driftOffset, initSkills, rowProgress } from "../../src/v3/skills";
 import type { Motion } from "../../src/v3/motion";
 
 test("drift spans the overflow plus padding", () => {
@@ -27,4 +27,11 @@ test("reduced motion leaves the row untouched", () => {
   const motion: Motion = { isReduced: () => true, onChange: () => {} };
   initSkills(motion);
   expect((document.querySelector("#skill-row") as HTMLElement).style.transform).toBe("");
+});
+
+test("drift progress runs while the row itself is on screen: 0 as it rises in, 1 once it reaches the nav", () => {
+  expect(rowProgress(0.85 * 900, 900)).toBeCloseTo(0);
+  expect(rowProgress(80, 900)).toBeCloseTo(1);
+  expect(rowProgress(900, 900)).toBe(0);
+  expect(rowProgress(-200, 900)).toBe(1);
 });

@@ -66,16 +66,35 @@ test("motion follows the OS setting as it changes", () => {
   expect(seen).toEqual([false]);
 });
 
-test("stop() halts the cycle where it is without filling", async () => {
+test("stop() mid-typing shows the current query complete at once, never a blank panel", async () => {
+  const motion = fakeMotion(false);
+  let n = 0;
+  let p: Panel | undefined;
+  let atStop: { value: string; rows: number } | undefined;
+  const sleep = async () => {
+    if (++n === 3) {
+      p?.stop();
+      atStop = { value: (q("#q") as HTMLInputElement).value, rows: qa("#rows .row").length };
+    }
+  };
+  p = createPanel(mountHero(), content.queryPanel, { motion, sleep });
+  await p.start();
+  expect(atStop).toEqual({ value: "SELECT impact FROM kpay;", rows: 3 });
+});
+
+test("after stop(), the paused cycle never overwrites what the visitor typed", async () => {
   const motion = fakeMotion(false);
   let n = 0;
   let p: Panel | undefined;
   const sleep = async () => {
-    if (++n === 3) p?.stop();
+    if (++n === 3) {
+      p?.stop();
+      (q("#q") as HTMLInputElement).value = "SELECT tools FROM bca";
+    }
   };
   p = createPanel(mountHero(), content.queryPanel, { motion, sleep });
   await p.start();
-  expect((q("#q") as HTMLInputElement).value).toBe("S");
+  expect((q("#q") as HTMLInputElement).value).toBe("SELECT tools FROM bca");
 });
 
 test("after stop(), a later start() does nothing", async () => {
