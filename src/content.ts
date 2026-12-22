@@ -41,6 +41,8 @@ export interface ExperienceItem {
   highlights: string[];
   /** Path under /public to the institution's logo (high-res / vector). */
   logo: string;
+  /** v3 console `tools` column: each name must appear verbatim in `highlights`. */
+  toolsV3?: string[];
 }
 
 export interface EducationItem {
@@ -82,6 +84,8 @@ export interface ProjectItem {
   descriptionV3?: string;
   tagsV3?: string[];
   imageV3?: string;
+  /** Hidden from the v3 page only; v2 still lists it. */
+  hideV3?: boolean;
 }
 
 export interface Contact {
@@ -200,6 +204,7 @@ export const content = {
     {
       company: "KPay Merchant Service (Singapore) Pte. Ltd.",
       shortName: "KPay",
+      toolsV3: ["SQL", "Python", "Lark", "Zapier", "Google Apps Script", "Google Sheets"],
       role: "Data Analyst Intern",
       location: "Singapore",
       dates: "Sep 2025 — Mar 2026",
@@ -215,6 +220,7 @@ export const content = {
     {
       company: "PT Bank Central Asia Tbk (BCA)",
       shortName: "BCA",
+      toolsV3: ["Power BI", "Excel", "OutSystems"],
       role: "Partnership & Benefits Analyst · Individual Customer Business Division",
       location: "Jakarta, Indonesia",
       dates: "Dec 2023 — Jul 2025",
@@ -366,6 +372,7 @@ export const content = {
     {
       index: "07",
       title: "Agentic OS — Usage Observatory",
+      hideV3: true,
       description:
         "The black box for my daily AI workflow. Hooks log every Claude Code session as I work, collectors distill the logs into patterns, and a live HUD surfaces skill rankings, a knowledge graph, and morning reports that tell me what to sharpen next. Tracking costs zero tokens.",
       tags: ["Claude Code", "Analytics", "Tooling"],
@@ -377,6 +384,7 @@ export const content = {
     {
       index: "08",
       title: "Customer Churn Clustering & Classification",
+      hideV3: true,
       description:
         "A two-part telco churn study in R — K-means and hierarchical clustering to find the segments, then logistic regression, decision trees, and random forests to predict who leaves.",
       tags: ["R", "Clustering", "Classification"],
@@ -386,6 +394,7 @@ export const content = {
     {
       index: "09",
       title: "Vehicle Price Regression Analysis",
+      hideV3: true,
       description:
         "Car-price prediction in R — multiple linear regression, CART, and random forests with cost-complexity pruning, benchmarked head-to-head.",
       tags: ["R", "Regression", "Random Forest"],
