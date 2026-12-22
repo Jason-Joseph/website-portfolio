@@ -23,6 +23,9 @@ img { max-width: 100%; display: block; }
   position: fixed; inset: 0; pointer-events: none;
   background: radial-gradient(600px circle at var(--mx, -999px) var(--my, -999px), rgba(var(--glow), 0.075), transparent 60%);
 }
+/* The light is for the empty background: it goes out while the cursor is over content (effects.ts). */
+.grid-lit, .spot { transition: opacity 0.25s; }
+html.over-content .grid-lit, html.over-content .spot { opacity: 0; }
 /* Touch screens have no cursor to follow. */
 @media (hover: none) { .grid-lit, .spot { display: none; } }
 .grain {

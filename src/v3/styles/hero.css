@@ -26,14 +26,14 @@ h1 .w {
 .stage { perspective: 1600px; margin: 56px auto 0; width: min(var(--max), 100%); opacity: 0; animation: fade 1.4s 1.25s var(--out) forwards; }
 .panel {
   position: relative; border-radius: 18px; text-align: left; overflow: hidden;
-  background: linear-gradient(180deg, rgba(26, 28, 34, 0.86), rgba(14, 15, 18, 0.92));
+  background: linear-gradient(180deg, #17191e, #0e0f12);
   border: 1px solid var(--hair-2);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 40px 120px -20px rgba(var(--glow), 0.25), 0 30px 80px rgba(0, 0, 0, 0.7);
   transform: rotateX(var(--rx, 24deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 0.92));
   transform-origin: 50% 0%; will-change: transform;
 }
 .panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(var(--glow), 0.9), transparent); }
-.sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(500px circle at var(--px, 50%) var(--py, 0%), rgba(255, 255, 255, 0.07), transparent 60%); }
+.sheen { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(500px circle at 50% 0%, rgba(255, 255, 255, 0.07), transparent 60%); }
 .bar { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--hair); }
 .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); }
 .bar span { margin-left: auto; margin-right: auto; font: 400 12px/1 var(--mono); color: var(--mute); }

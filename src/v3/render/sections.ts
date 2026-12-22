@@ -71,7 +71,7 @@ export function renderSkills(c: Content): string {
         `<article class="skill-card">${svg(SKILL_ICONS[s.category] ?? FALLBACK_ICON, "mark-bg")}<div class="skill-head"><span class="ico" aria-hidden="true">${svg(SKILL_ICONS[s.category] ?? FALLBACK_ICON)}</span><span class="n">${String(i + 1).padStart(2, "0")}</span></div><h3>${esc(s.category)}</h3><ul class="tags">${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></article>`,
     )
     .join("");
-  return `<section class="sec" id="skills">${sectionLabel("skills")}<h2>Skills</h2><div class="skill-track"><div class="skill-row" id="skill-row">${cards}</div></div></section>`;
+  return `<section class="sec" id="skills"><div id="skill-stage"><div class="skill-pin">${sectionLabel("skills")}<h2>Skills</h2><div class="skill-track"><div class="skill-row" id="skill-row">${cards}</div></div></div></div></section>`;
 }
 
 export function renderEducation(c: Content): string {

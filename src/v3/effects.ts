@@ -46,19 +46,19 @@ function initMagnetic(): void {
   });
 }
 
-/** Cards keep the cursor position in --cx/--cy, for the soft light their hover draws there. */
-export function initCardLight(): void {
-  document.querySelectorAll<HTMLElement>(".card, .skill-card").forEach((el) => {
-    el.addEventListener(
-      "pointermove",
-      (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--cx", `${e.clientX - r.left}px`);
-        el.style.setProperty("--cy", `${e.clientY - r.top}px`);
-      },
-      { passive: true },
-    );
-  });
+/** Everything a visitor reads or clicks below the hero, plus the console: the cursor light goes out over these. */
+const CONTENT = "nav, .panel, .label, .sec h2, .profile, .job, .flight, .card, .skill-card, .edu, .links-list, .foot";
+
+/** The cursor light belongs to the empty background only. */
+export function initLightGate(): void {
+  document.addEventListener(
+    "pointerover",
+    (e) => {
+      const over = e.target instanceof Element && e.target.closest(CONTENT) !== null;
+      document.documentElement.classList.toggle("over-content", over);
+    },
+    { passive: true },
+  );
 }
 
 function initNav(): void {
@@ -71,7 +71,7 @@ function initNav(): void {
   update();
 }
 
-/** Cursor-lit grid, panel tilt and sheen, magnetic buttons, frosted nav. */
+/** Cursor-lit grid, panel tilt, magnetic buttons, frosted nav. */
 export function initEffects(): void {
   const root = document.documentElement;
   const panel = document.querySelector<HTMLElement>("#panel");
@@ -85,11 +85,6 @@ export function initEffects(): void {
       root.style.setProperty("--my", `${e.clientY}px`);
       target.y = (e.clientX / window.innerWidth - 0.5) * TILT_Y_RANGE;
       target.x = (e.clientY / window.innerHeight - 0.5) * TILT_X_RANGE;
-      if (panel) {
-        const r = panel.getBoundingClientRect();
-        panel.style.setProperty("--px", `${e.clientX - r.left}px`);
-        panel.style.setProperty("--py", `${e.clientY - r.top}px`);
-      }
     },
     { passive: true },
   );

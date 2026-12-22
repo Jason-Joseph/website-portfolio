@@ -9,12 +9,13 @@ test("panel is flat and full size after 60% of a screen", () =>
 test("cursor tilt adds on top of the scroll tilt", () =>
   expect(panelTransform(540, 900, { x: 2, y: -1 })).toEqual({ rx: 2, ry: -1, sc: 1 }));
 
-test("cards track the cursor for their hover light", async () => {
-  const { initCardLight } = await import("../../src/v3/effects");
-  document.body.innerHTML = '<a class="card"></a><article class="skill-card"></article>';
-  initCardLight();
-  const card = document.querySelector(".card") as HTMLElement;
-  card.dispatchEvent(new MouseEvent("pointermove", { clientX: 40, clientY: 12 }));
-  expect(card.style.getPropertyValue("--cx")).toBe("40px");
-  expect(card.style.getPropertyValue("--cy")).toBe("12px");
+test("the light goes out over content and comes back over the background", async () => {
+  const { initLightGate } = await import("../../src/v3/effects");
+  document.body.innerHTML = '<main><article class="job"><p>text</p></article></main>';
+  initLightGate();
+  const over = (sel: string) => document.querySelector(sel)!.dispatchEvent(new Event("pointerover", { bubbles: true }));
+  over(".job p");
+  expect(document.documentElement.classList.contains("over-content")).toBe(true);
+  over("main");
+  expect(document.documentElement.classList.contains("over-content")).toBe(false);
 });

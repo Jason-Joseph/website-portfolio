@@ -1,5 +1,6 @@
 :root {
   --bg: #08090b;
+  --surface: #0d0e10; /* cards: solid, so the background light never shows through */
   --ink: #f2f2f0;
   --soft: #a3a6ad;
   --mute: #6b6f78;

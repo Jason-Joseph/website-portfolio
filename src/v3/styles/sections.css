@@ -5,6 +5,10 @@
 .sec h3 { font: 500 17px/1.35 var(--sans); }
 .when { font: 400 12px/1.6 var(--mono); color: var(--mute); }
 
+/* Text that sits straight on the page gets a solid, soft-edged backing, so light in the margin never reaches it. */
+.profile, .edu { position: relative; isolation: isolate; }
+.profile::before, .edu::before { content: ""; position: absolute; inset: -6px -20px; z-index: -1; background: var(--bg); filter: blur(4px); }
+
 /* ---------- profile ---------- */
 .profile { display: grid; grid-template-columns: 320px 1fr; gap: 64px; align-items: start; }
 .portrait { aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--hair-2); border-radius: 22px; transition: border-color 0.25s, box-shadow 0.25s; }
@@ -20,7 +24,7 @@
 
 /* ---------- experience ---------- */
 .jobs { display: grid; gap: 20px; }
-.job { border: 1px solid var(--hair); border-radius: 18px; padding: 32px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.005)); }
+.job { border: 1px solid var(--hair); border-radius: 18px; padding: 32px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.005)), var(--bg); }
 .job header { display: grid; grid-template-columns: 36px 1fr auto; gap: 16px; align-items: start; margin-bottom: 22px; }
 .job header img { width: 36px; height: 36px; object-fit: contain; border-radius: 8px; background: rgba(255, 255, 255, 0.9); padding: 4px; }
 .job .org { color: var(--soft); font-size: 14px; }
@@ -33,10 +37,11 @@
 .job .fig { font: inherit; font-weight: 500; letter-spacing: 0; color: var(--ink); padding: 1px 6px; margin: 0 1px; border-radius: 6px; background-color: rgba(var(--glow), 0.12); box-shadow: inset 0 0 0 1px rgba(var(--glow), 0.18); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* ---------- skills ---------- */
-/* One row of cards inside the content width; skills.ts drifts it sideways on scroll. */
+/* skills.ts makes the stage taller than the pin: the pin holds still while scrolling slides the row sideways. */
+.skill-pin { position: sticky; }
 .skill-track { overflow: hidden; margin: 0 calc(var(--pad) * -0.5); padding: 6px calc(var(--pad) * 0.5); -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 56px), transparent); } /* 56px = FADE_PX in skills.ts */
 .skill-row { display: flex; gap: 20px; width: max-content; will-change: transform; }
-.skill-card { position: relative; transition: border-color 0.25s; flex: none; width: 320px; display: grid; align-content: start; gap: 6px; padding: 26px; border: 1px solid var(--hair); border-radius: 18px; background: rgba(255, 255, 255, 0.02); }
+.skill-card { position: relative; transition: border-color 0.25s; flex: none; width: 320px; display: grid; align-content: start; gap: 6px; padding: 26px; border: 1px solid var(--hair); border-radius: 18px; background: var(--surface); }
 .skill-card:hover { border-color: var(--hair-2); }
 .skill-card { overflow: hidden; }
 .skill-card > :not(.mark-bg) { position: relative; } /* text stays above the faint corner icon */
@@ -73,7 +78,7 @@
 .links-list a:hover, .links-list a:focus-visible { color: rgb(var(--glow)); background-size: 100% 1px; }
 
 /* ---------- the flight story, opening Selected work ---------- */
-.flight { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: end; padding: 36px; margin-bottom: 28px; border: 1px solid var(--hair); border-radius: 22px; background: radial-gradient(120% 90% at 100% 0%, rgba(var(--glow), 0.07), transparent 60%), rgba(255, 255, 255, 0.015); scroll-margin-top: 96px; }
+.flight { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: end; padding: 36px; margin-bottom: 28px; border: 1px solid var(--hair); border-radius: 22px; background: radial-gradient(120% 90% at 100% 0%, rgba(var(--glow), 0.07), transparent 60%), var(--surface); scroll-margin-top: 96px; }
 .signal-text .kicker { font: 400 11px/1 var(--mono); color: rgb(var(--glow)); letter-spacing: 0.04em; text-transform: uppercase; }
 .signal-text h3 { margin: 12px 0 22px; font: 500 15px/1.4 var(--sans); color: var(--soft); }
 .signal-text p { color: var(--soft); margin-top: 10px; }
@@ -116,11 +121,8 @@ html.js-motion .chart:not(.grown) .bar-col .v { opacity: 0; }
 .cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
 .card.span-2 { grid-column: span 2; }
 .card.span-3 { grid-column: span 3; }
-.card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, 0.02); transition: border-color 0.25s, transform 0.25s var(--out); }
+.card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; background: var(--surface); transition: border-color 0.25s, transform 0.25s var(--out); }
 .card:hover, .card:focus-visible { border-color: var(--hair-2); transform: translateY(-3px); }
-/* A soft light that follows the cursor across the card (effects.ts keeps --cx/--cy). */
-.card::after, .skill-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s; background: radial-gradient(320px circle at var(--cx, 50%) var(--cy, 0%), rgba(var(--glow), 0.09), transparent 65%); }
-.card:hover::after, .skill-card:hover::after { opacity: 1; }
 .card .media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #111317; border-bottom: 1px solid var(--hair); }
 .card.span-3 .media { aspect-ratio: 16 / 7; }
 /* Absolute so a tall image cannot stretch the frame. */
@@ -143,7 +145,7 @@ html.js-motion .chart:not(.grown) .bar-col .v { opacity: 0; }
   .sec { padding-top: 96px; }
   .chart { height: 260px; }
   .bars { gap: 6px; }
-  /* Phones: a native swipe with snap points instead of the scroll drift. */
+  /* Phones: a native swipe with snap points instead of the held side-scroll. */
   .skill-track { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; margin: 0 calc(var(--pad) * -1); padding: 6px var(--pad); scroll-padding: 0 var(--pad); }
   .skill-track::-webkit-scrollbar { display: none; }
   .skill-row { transform: none !important; }

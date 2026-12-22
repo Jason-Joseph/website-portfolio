@@ -1,16 +1,24 @@
 import content from "../../src/content";
 import { renderSkills } from "../../src/v3/render/sections";
-import { driftOffset, rowProgress } from "../../src/v3/skills";
+import { pinTop, slideOffset, slideTravel } from "../../src/v3/skills";
 
-test("drift spans the overflow plus padding", () => {
-  expect(driftOffset(0, 1680, 1080)).toBeCloseTo(0);
-  expect(driftOffset(0.5, 1680, 1080)).toBeCloseTo(-324);
-  expect(driftOffset(1, 1680, 1080)).toBeCloseTo(-648);
-  expect(driftOffset(2, 1680, 1080)).toBeCloseTo(-648);
-  expect(driftOffset(-1, 1680, 1080)).toBeCloseTo(0);
+test("travel is the overflow plus padding, and nothing when the row already fits", () => {
+  expect(slideTravel(1680, 1080)).toBe(648);
+  expect(slideTravel(1000, 1080)).toBe(0);
 });
 
-test("a row that already fits drifts a gentle 80px", () => expect(driftOffset(1, 1000, 1080)).toBeCloseTo(-80));
+test("cards slide one pixel per pixel scrolled, only while the section is held", () => {
+  expect(slideOffset(300, 100, 648)).toBeCloseTo(0); // not there yet
+  expect(slideOffset(100, 100, 648)).toBeCloseTo(0);
+  expect(slideOffset(-200, 100, 648)).toBe(-300);
+  expect(slideOffset(-2000, 100, 648)).toBe(-648); // finished
+});
+
+test("the held section is centred, clear of the nav, and never cuts the cards off on a short screen", () => {
+  expect(pinTop(400, 900)).toBe(250);
+  expect(pinTop(700, 800)).toBe(84);
+  expect(pinTop(420, 390)).toBe(-46);
+});
 
 test("skills render as five numbered cards in one row", () => {
   const h = renderSkills(content);
@@ -19,13 +27,6 @@ test("skills render as five numbered cards in one row", () => {
   expect(h).toContain('<span class="n">05</span>');
   expect(h).toContain('<div class="skill-track"><div class="skill-row" id="skill-row">');
   expect(h.match(/<h3/g)).toHaveLength(5);
-});
-
-test("drift progress runs while the row itself is on screen: 0 as it rises in, 1 once it reaches the nav", () => {
-  expect(rowProgress(0.85 * 900, 900)).toBeCloseTo(0);
-  expect(rowProgress(80, 900)).toBeCloseTo(1);
-  expect(rowProgress(900, 900)).toBe(0);
-  expect(rowProgress(-200, 900)).toBe(1);
 });
 
 test("every skill card carries its category icon, decorative only", () => {

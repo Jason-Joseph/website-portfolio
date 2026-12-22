@@ -82,13 +82,6 @@ test("experience figures are body size", async ({ page }) => {
   expect(bg).toBe("none");
 });
 
-test("skills drift on scroll at desktop width", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/v3/");
-  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("#skills")!.offsetTop - 300));
-  await expect.poll(() => page.locator("#skill-row").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
-});
-
 test("phones swipe the skill cards natively, with no drift", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/v3/");
@@ -98,27 +91,6 @@ test("phones swipe the skill cards natively, with no drift", async ({ page }) =>
   expect(await track.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
   expect(await page.locator("#skill-row").evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 });
-
-for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
-  test(`every skill card comes fully into view while the row is on screen at ${w}px`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: h });
-    await page.goto("/v3/");
-    // scroll so the row's top sits just under the nav: the row is fully on screen
-    await page.evaluate(() => {
-      const row = document.querySelector<HTMLElement>("#skill-row")!;
-      window.scrollBy(0, row.getBoundingClientRect().top - 100);
-    });
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const track = document.querySelector<HTMLElement>(".skill-track")!.getBoundingClientRect();
-          const last = document.querySelector<HTMLElement>(".skill-card:last-child")!.getBoundingClientRect();
-          return track.right - last.right; // room left before the track's right edge
-        }),
-      )
-      .toBeGreaterThanOrEqual(56); // clear of the 56px edge fade
-  });
-}
 
 test("focusing the console mid-animation never leaves it blank", async ({ page }) => {
   await page.goto("/v3/");
@@ -159,8 +131,7 @@ test("animations run even when the OS asks for reduced motion (Windows animation
   // hovers ease instead of snapping
   expect(await page.locator(".card").first().evaluate((el) => getComputedStyle(el).transitionDuration)).toContain("0.25s");
   // the skill cards drift
-  await page.locator("#skills").scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, 500));
+  await page.evaluate(() => window.scrollBy({ top: document.querySelector("#skill-stage")!.getBoundingClientRect().top + 200, behavior: "instant" }));
   await expect.poll(() => page.locator("#skill-row").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeLessThan(-20);
 });
 
@@ -184,3 +155,82 @@ for (const width of [721, 768, 1024])
     });
     expect(over).toEqual({ overlap: false, wide: false, tall: false });
   });
+
+for (const [w, h] of [[844, 390], [1024, 768], [1440, 900], [1920, 1080]])
+  test(`the page holds still while the skill cards slide, then moves on (${w}x${h})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/v3/");
+    await page.evaluate(() => document.fonts.ready);
+    const read = () =>
+      page.evaluate(() => ({
+        y: Math.round(document.querySelector(".skill-pin")!.getBoundingClientRect().top),
+        x: new DOMMatrix(getComputedStyle(document.querySelector("#skill-row")!).transform).m41,
+        room: document.querySelector(".skill-track")!.getBoundingClientRect().right - document.querySelector(".skill-card:last-child")!.getBoundingClientRect().right,
+        cardBottom: document.querySelector(".skill-card")!.getBoundingClientRect().bottom,
+      }));
+    const scrollBy = async (top: number) => {
+      await page.evaluate((t) => window.scrollBy({ top: t, behavior: "instant" }), top);
+      await page.waitForTimeout(700);
+    };
+    // arrive: the section has just locked in place, first card showing
+    await scrollBy(await page.evaluate(() => {
+      const pin = document.querySelector(".skill-pin")!;
+      return document.querySelector("#skill-stage")!.getBoundingClientRect().top - parseFloat(getComputedStyle(pin).top);
+    }));
+    const start = await read();
+    expect(Math.abs(start.x)).toBeLessThan(2);
+    expect(start.cardBottom).toBeLessThanOrEqual(h);
+    await scrollBy(300);
+    const mid = await read();
+    expect(mid.y).toBe(start.y);
+    expect(mid.x).toBeLessThan(-250);
+    // to the end: still locked, last card fully clear of the 56px edge fade
+    const rest = await page.evaluate(() => document.querySelector("#skill-stage")!.getBoundingClientRect().bottom - document.querySelector(".skill-pin")!.getBoundingClientRect().bottom);
+    await scrollBy(Math.floor(rest) - 2);
+    const end = await read();
+    expect(end.y).toBe(start.y);
+    expect(end.room).toBeGreaterThanOrEqual(56);
+    // only now does the page move on, and scrolling back brings the cards back
+    await scrollBy(200);
+    expect((await read()).y).toBeLessThan(start.y - 150);
+    await scrollBy(-200 - Math.floor(rest) - 298);
+    expect(Math.abs((await read()).x)).toBeLessThan(5);
+  });
+
+test("a link straight to Education lands on it, past the held Skills section", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/v3/#education");
+  await expect.poll(() => page.locator("#education").evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(5);
+});
+
+test("the cursor light never shows through a card or behind content", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/v3/");
+  const lit = () => page.locator(".grid-lit").evaluate((el) => Number(getComputedStyle(el).opacity));
+  for (const sel of [".profile-body", ".job", ".flight", ".card", ".skill-card", ".edu"]) {
+    const el = page.locator(sel).first();
+    await el.evaluate((n) => n.scrollIntoView({ block: "center", behavior: "instant" }));
+    // centring a skill card would already slide it sideways; go back to where the section locks in
+    if (sel === ".skill-card")
+      await page.evaluate(() => {
+        const top = parseFloat(getComputedStyle(document.querySelector(".skill-pin")!).top);
+        window.scrollBy({ top: document.querySelector("#skill-stage")!.getBoundingClientRect().top - top, behavior: "instant" });
+      });
+    // in the empty margin the light is on, but the content beside it must look exactly as with no light at all
+    await page.mouse.move(100, 450);
+    await expect.poll(lit, { message: `margin beside ${sel}` }).toBe(1);
+    await page.waitForTimeout(900);
+    // inside the edge only: the rounded corners show background, which may be lit
+    const b = (await el.boundingBox())!;
+    const clip = { x: b.x + 8, y: Math.max(100, b.y + 8), width: b.width - 16, height: Math.min(880, b.y + b.height - 8) - Math.max(100, b.y + 8) };
+    const beside = await page.screenshot({ clip });
+    await page.addStyleTag({ content: ".grid-lit, .spot { visibility: hidden }" }).then((h) => h.evaluate((n) => ((n as Element).id = "off")));
+    const dark = await page.screenshot({ clip });
+    await page.evaluate(() => document.querySelector("#off")!.remove());
+    expect(beside.equals(dark), `${sel} with the light beside it`).toBe(true);
+    // over the content the light goes out
+    await el.hover();
+    await expect.poll(lit, { message: `over ${sel}` }).toBe(0);
+  }
+  expect(await page.locator(".card").first().evaluate((n) => getComputedStyle(n, "::after").content)).toBe("none");
+});

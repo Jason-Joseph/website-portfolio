@@ -13,7 +13,7 @@ import "./styles/hero.css";
 import "./styles/sections.css";
 import content from "../content";
 import { createPanel } from "./panel";
-import { initEffects, initCardLight } from "./effects";
+import { initEffects, initLightGate } from "./effects";
 import { initConsole } from "./console";
 import { initChart } from "./chart";
 import { initSkills } from "./skills";
@@ -28,7 +28,7 @@ const work = document.querySelector<HTMLElement>("#work");
 const reportAsync = (name: string) => (err: unknown) => console.error(`[v3] ${name} failed`, err);
 
 safeInit("effects", () => initEffects());
-safeInit("card light", initCardLight);
+safeInit("light gate", initLightGate);
 if (hero) {
   safeInit("console", () => {
     const panel = createPanel(hero, content.queryPanel);
