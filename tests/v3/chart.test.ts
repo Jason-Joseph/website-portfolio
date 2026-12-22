@@ -1,14 +1,12 @@
 import content from "../../src/content";
 import { renderFlight } from "../../src/v3/render/signal";
 import { initChart, countFrame } from "../../src/v3/chart";
-import type { Motion } from "../../src/v3/motion";
 
-const motion = (reduced: boolean): Motion => ({ isReduced: () => reduced, onChange: () => {} });
 const q = (s: string) => document.querySelector(s);
 
-function mount(reduced = false): void {
+function mount(): void {
   document.body.innerHTML = renderFlight(content);
-  initChart(document.body, motion(reduced));
+  initChart(document.body);
 }
 
 test("focusing a bar updates the readout and marks it on", () => {

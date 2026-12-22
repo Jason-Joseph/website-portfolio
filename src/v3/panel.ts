@@ -1,5 +1,4 @@
 import type { PanelQuery } from "../content";
-import type { Motion } from "./motion";
 import { renderRows } from "./render/hero";
 
 const START_DELAY_MS = 1700;
@@ -8,7 +7,6 @@ const ROW_STAGGER_MS = 140;
 const HOLD_MS = 4200;
 
 interface PanelOptions {
-  motion: Motion;
   sleep?: (ms: number) => Promise<void>;
 }
 
@@ -18,16 +16,13 @@ export interface Panel {
   stop(): void;
 }
 
-/** Why a cycle ended early: reduced motion fills the query complete, a stop leaves it alone. */
-type Interrupt = "reduced" | "stopped" | null;
-
 const realSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * The career.sql console's auto-play: types each query into the input, then lists its rows, forever.
- * Reduced motion shows the current query complete and stops; stop() halts without touching anything.
+ * stop() ends it for good, leaving the current query complete.
  */
-export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: PanelOptions): Panel {
+export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: PanelOptions = {}): Panel {
   const input = root.querySelector<HTMLInputElement>("#q");
   const meta = root.querySelector<HTMLElement>("#meta");
   const rows = root.querySelector<HTMLElement>("#rows");
@@ -47,10 +42,10 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
     meta.textContent = metaText(q);
     rows.innerHTML = renderRows(q);
   };
-  const check = (): Interrupt => (stopped ? "stopped" : opts.motion.isReduced() ? "reduced" : null);
-  const pause = async (ms: number): Promise<Interrupt> => {
+  /** Waits, then says whether the visitor stopped the cycle meanwhile. */
+  const pause = async (ms: number): Promise<boolean> => {
     await sleep(ms);
-    return check();
+    return stopped;
   };
   const appendRow = (q: PanelQuery, r: number): void => {
     rows.insertAdjacentHTML("beforeend", renderRows({ ...q, rows: [q.rows[r]] }).replace('class="row on"', 'class="row"'));
@@ -59,42 +54,29 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
     el.classList.add("on");
   };
 
-  /** Type and list one query; returns what interrupted it, or null to go on to the next. */
-  const play = async (q: PanelQuery): Promise<Interrupt> => {
+  /** Type and list one query; true when a stop cut it short. */
+  const play = async (q: PanelQuery): Promise<boolean> => {
     input.value = "";
     meta.textContent = "";
     rows.innerHTML = "";
     for (let k = 1; k <= q.sql.length; k++) {
-      const why = await pause(TYPE_MS);
-      if (why) return why;
+      if (await pause(TYPE_MS)) return true;
       input.value = q.sql.slice(0, k);
     }
     meta.textContent = metaText(q);
     for (let r = 0; r < q.rows.length; r++) {
-      const why = await pause(ROW_STAGGER_MS);
-      if (why) return why;
+      if (await pause(ROW_STAGGER_MS)) return true;
       appendRow(q, r);
     }
     return pause(HOLD_MS);
   };
 
   async function loop(): Promise<void> {
-    const early = check() ?? (await pause(START_DELAY_MS));
-    if (early === "stopped") return;
-    if (early === "reduced") {
-      setTab(0);
-      fill(queries[0]);
-      return;
-    }
+    if (await pause(START_DELAY_MS)) return;
     for (let i = 0; ; i = (i + 1) % queries.length) {
       current = i;
       setTab(i);
-      const why = await play(queries[i]);
-      if (why === "stopped") return;
-      if (why === "reduced") {
-        fill(queries[i]);
-        return;
-      }
+      if (await play(queries[i])) return;
     }
   }
 

@@ -1,5 +1,3 @@
-import type { Motion } from "./motion";
-
 const COUNT_MS = 1200;
 const IN_VIEW = 0.35;
 /** Entrance length: the last bar's 360ms stagger plus its 700ms grow, rounded up. */
@@ -24,10 +22,10 @@ function countUp(el: HTMLElement, to: number): void {
 
 /**
  * The flight chart: bars grow and the flight count runs up the first time it scrolls into view,
- * and hovering, focusing or tapping a bar reads that day out. Reduced motion skips straight to the end.
+ * and hovering, focusing or tapping a bar reads that day out.
  * Each bar carries its own readout line (data-readout), baked at build time from content.
  */
-export function initChart(root: HTMLElement, motion: Motion): void {
+export function initChart(root: HTMLElement): void {
   const chart = root.querySelector<HTMLElement>(".chart");
   const readout = root.querySelector<HTMLElement>("#readout");
   const flights = root.querySelector<HTMLElement>("#flights");
@@ -68,7 +66,7 @@ export function initChart(root: HTMLElement, motion: Motion): void {
     chart.classList.add("settled");
     if (flights && to) flights.textContent = to.toLocaleString("en-US");
   };
-  if (motion.isReduced() || typeof IntersectionObserver !== "function") {
+  if (typeof IntersectionObserver !== "function") {
     finish();
     return;
   }
@@ -77,7 +75,7 @@ export function initChart(root: HTMLElement, motion: Motion): void {
     (entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
-      if (motion.isReduced() || !flights || !to) finish();
+      if (!flights || !to) finish();
       else {
         chart.classList.add("grown");
         settle();

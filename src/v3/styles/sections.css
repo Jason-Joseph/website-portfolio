@@ -93,9 +93,9 @@
 .bar-col .v { position: absolute; bottom: calc(var(--h) + 8px); font: 400 11px/1 var(--mono); color: var(--soft); transition: opacity 0.4s calc(0.5s + var(--i, 0) * 60ms), color 0.2s, transform 0.2s var(--out); }
 .bar-col.on .v, .bar-col.on b { color: var(--ink); }
 .bar-col b { position: absolute; bottom: -24px; font: 400 11px/1 var(--mono); color: var(--mute); transition: color 0.2s; }
-/* With JS (and motion), bars wait at zero until the chart scrolls in; without JS they stand at full height. */
-html.js-motion:not(.reduced) .chart:not(.grown) .bar-col i { transform: scaleY(0); }
-html.js-motion:not(.reduced) .chart:not(.grown) .bar-col .v { opacity: 0; }
+/* With JS, bars wait at zero until the chart scrolls in; without JS they stand at full height. */
+html.js-motion .chart:not(.grown) .bar-col i { transform: scaleY(0); }
+html.js-motion .chart:not(.grown) .bar-col .v { opacity: 0; }
 .readout { margin: 18px 0 0; font: 400 13px/1 var(--mono); color: var(--ink); }
 .readout::before { content: "▸ "; color: rgb(var(--glow)); }
 

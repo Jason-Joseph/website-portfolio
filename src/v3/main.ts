@@ -12,7 +12,6 @@ import "./styles/base.css";
 import "./styles/hero.css";
 import "./styles/sections.css";
 import content from "../content";
-import { createMotion } from "./motion";
 import { createPanel } from "./panel";
 import { initEffects, initCardLight } from "./effects";
 import { initConsole } from "./console";
@@ -21,23 +20,21 @@ import { initSkills } from "./skills";
 import { safeInit } from "./safe";
 
 // The page is complete as baked HTML; each enhancement below runs on its own, so one failing never stops the rest.
-const motion = createMotion(window);
+// Animations always run; the OS reduced-motion setting is deliberately not consulted (Jason's call, 2026-12-22).
+// The class tells CSS that JS is here, so the flight bars may wait at zero for their entrance.
+document.documentElement.classList.add("js-motion");
 const hero = document.querySelector<HTMLElement>(".hero");
 const work = document.querySelector<HTMLElement>("#work");
 const reportAsync = (name: string) => (err: unknown) => console.error(`[v3] ${name} failed`, err);
 
-safeInit("effects", () => initEffects(motion));
+safeInit("effects", () => initEffects());
 safeInit("card light", initCardLight);
 if (hero) {
   safeInit("console", () => {
-    const panel = createPanel(hero, content.queryPanel, { motion });
+    const panel = createPanel(hero, content.queryPanel);
     panel.start().catch(reportAsync("panel"));
-    initConsole(hero, content, panel, { motion });
-    // The OS setting turning motion back on resumes the cycle; start() ignores a call while one runs or after a stop.
-    motion.onChange((reduced) => {
-      if (!reduced) panel.start().catch(reportAsync("panel"));
-    });
+    initConsole(hero, content, panel);
   });
 }
-if (work) safeInit("chart", () => initChart(work, motion));
-safeInit("skills", () => initSkills(motion));
+if (work) safeInit("chart", () => initChart(work));
+safeInit("skills", initSkills);

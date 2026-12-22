@@ -59,10 +59,11 @@ test("empty input shows the parse hint", () => {
   expect(q("#rows .miss")!.textContent).toBe("try SELECT impact FROM kpay;");
 });
 
-test("a tab click fills the query and shows its rows", () => {
+test("a tab click fills the query and shows its rows", async () => {
   const panel = fakePanel();
-  initConsole(mountHero(), content, panel);
+  const done = initConsole(mountHero(), content, panel, { sleep: async () => {} });
   (q('#tabs [data-tab="education"]') as HTMLButtonElement).click();
+  await done.idle();
   expect((q("#q") as HTMLInputElement).value).toBe("SELECT impact FROM education;");
   expect(q("#rows")!.textContent).toContain("4.6 / 5.0");
   expect(q("#tabs .on")!.textContent).toBe("education");
@@ -77,14 +78,13 @@ test("word answers get the smaller text style, figures do not", () => {
   expect(q("#rows")!.classList.contains("text")).toBe(false);
 });
 
-const moving = { isReduced: () => false, onChange: () => {} };
 
-test("with motion, a tab click types its query out before the rows appear", async () => {
+test("a tab click types its query out before the rows appear", async () => {
   const seen: string[] = [];
   const sleep = async () => {
     seen.push((q("#q") as HTMLInputElement).value);
   };
-  const done = initConsole(mountHero(), content, fakePanel(), { motion: moving, sleep });
+  const done = initConsole(mountHero(), content, fakePanel(), { sleep });
   (q('#tabs [data-tab="bca"]') as HTMLButtonElement).click();
   await done.idle();
   expect(seen.slice(0, 3)).toEqual(["", "S", "SE"]);
@@ -97,7 +97,7 @@ test("typing into the query cancels a tab's typewriter", async () => {
   const sleep = async () => {
     if (++n === 4) type("SELECT tools FROM kpay");
   };
-  const done = initConsole(mountHero(), content, fakePanel(), { motion: moving, sleep });
+  const done = initConsole(mountHero(), content, fakePanel(), { sleep });
   (q('#tabs [data-tab="education"]') as HTMLButtonElement).click();
   await done.idle();
   expect((q("#q") as HTMLInputElement).value).toBe("SELECT tools FROM kpay");

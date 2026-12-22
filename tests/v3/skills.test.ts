@@ -1,7 +1,6 @@
 import content from "../../src/content";
 import { renderSkills } from "../../src/v3/render/sections";
-import { driftOffset, initSkills, rowProgress } from "../../src/v3/skills";
-import type { Motion } from "../../src/v3/motion";
+import { driftOffset, rowProgress } from "../../src/v3/skills";
 
 test("drift spans the overflow plus padding", () => {
   expect(driftOffset(0, 1680, 1080)).toBeCloseTo(0);
@@ -20,13 +19,6 @@ test("skills render as five numbered cards in one row", () => {
   expect(h).toContain('<span class="n">05</span>');
   expect(h).toContain('<div class="skill-track"><div class="skill-row" id="skill-row">');
   expect(h.match(/<h3/g)).toHaveLength(5);
-});
-
-test("reduced motion leaves the row untouched", () => {
-  document.body.innerHTML = renderSkills(content);
-  const motion: Motion = { isReduced: () => true, onChange: () => {} };
-  initSkills(motion);
-  expect((document.querySelector("#skill-row") as HTMLElement).style.transform).toBe("");
 });
 
 test("drift progress runs while the row itself is on screen: 0 as it rises in, 1 once it reaches the nav", () => {

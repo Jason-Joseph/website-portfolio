@@ -1,5 +1,3 @@
-import type { Motion } from "./motion";
-
 export interface Tilt {
   x: number;
   y: number;
@@ -24,8 +22,7 @@ const NAV_SCROLLED_PX = 24;
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
 /** The panel's pose: tilted back at the top, flat after 60% of a screen, plus the cursor tilt. */
-export function panelTransform(scrollY: number, viewportH: number, tilt: Tilt, reduced: boolean): PanelPose {
-  if (reduced) return { rx: 0, ry: 0, sc: 1 };
+export function panelTransform(scrollY: number, viewportH: number, tilt: Tilt): PanelPose {
   const p = clamp(scrollY / (FLATTEN_AT_VIEWPORTS * viewportH), 0, 1);
   const ease = 1 - (1 - p) ** 3;
   return {
@@ -35,10 +32,9 @@ export function panelTransform(scrollY: number, viewportH: number, tilt: Tilt, r
   };
 }
 
-function initMagnetic(motion: Motion): void {
+function initMagnetic(): void {
   document.querySelectorAll<HTMLElement>(".magnetic").forEach((el) => {
     el.addEventListener("pointermove", (e) => {
-      if (motion.isReduced()) return;
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) * MAGNET_X;
       const dy = (e.clientY - (r.top + r.height / 2)) * MAGNET_Y;
@@ -76,7 +72,7 @@ function initNav(): void {
 }
 
 /** Cursor-lit grid, panel tilt and sheen, magnetic buttons, frosted nav. */
-export function initEffects(motion: Motion): void {
+export function initEffects(): void {
   const root = document.documentElement;
   const panel = document.querySelector<HTMLElement>("#panel");
   const target: Tilt = { x: 0, y: 0 };
@@ -85,7 +81,6 @@ export function initEffects(motion: Motion): void {
   window.addEventListener(
     "pointermove",
     (e) => {
-      if (motion.isReduced()) return;
       root.style.setProperty("--mx", `${e.clientX}px`);
       root.style.setProperty("--my", `${e.clientY}px`);
       target.y = (e.clientX / window.innerWidth - 0.5) * TILT_Y_RANGE;
@@ -99,7 +94,7 @@ export function initEffects(motion: Motion): void {
     { passive: true },
   );
 
-  initMagnetic(motion);
+  initMagnetic();
   initNav();
   if (!panel) return;
 
@@ -111,11 +106,8 @@ export function initEffects(motion: Motion): void {
       looping = false;
       return;
     }
-    const reduced = motion.isReduced();
-    tilt = reduced
-      ? { x: 0, y: 0 }
-      : { x: tilt.x + (target.x - tilt.x) * LERP, y: tilt.y + (target.y - tilt.y) * LERP };
-    const pose = panelTransform(window.scrollY, window.innerHeight, tilt, reduced);
+    tilt = { x: tilt.x + (target.x - tilt.x) * LERP, y: tilt.y + (target.y - tilt.y) * LERP };
+    const pose = panelTransform(window.scrollY, window.innerHeight, tilt);
     panel.style.setProperty("--rx", `${pose.rx}deg`);
     panel.style.setProperty("--ry", `${pose.ry}deg`);
     panel.style.setProperty("--sc", `${pose.sc}`);

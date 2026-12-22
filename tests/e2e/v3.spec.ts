@@ -42,17 +42,6 @@ test("no page errors and no Google Fonts on /v3/", async ({ page }) => {
   expect(hosts.some((h) => h.includes("fonts.googleapis.com") || h.includes("fonts.gstatic.com"))).toBe(false);
 });
 
-test("OS reduced motion without JavaScript shows the hero still and visible", async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "reduce" });
-  const page = await ctx.newPage();
-  await page.goto("/v3/");
-  const opacity = await page.evaluate(() =>
-    [".hero .w", ".sub", ".ctas", ".stage"].map((s) => getComputedStyle(document.querySelector(s)!).opacity),
-  );
-  expect(opacity).toEqual(["1", "1", "1", "1"]);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-});
-
 test("console edits live", async ({ page }) => {
   await page.goto("/v3/");
   await page.fill("#q", "SELECT tools FROM bca");
@@ -79,13 +68,6 @@ test("no JS: bars at full height and skill cards readable", async ({ browser }) 
   const fri = page.locator('.bar-col[data-i="4"] i');
   expect(await fri.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(200);
   await expect(page.locator(".skill-card")).toHaveCount(5);
-  await expect(page.locator("#flights")).toHaveText("11,759,899");
-});
-
-test("reduced motion with JS: chart grown and count exact without scrolling to it", async ({ browser }) => {
-  const page = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
-  await page.goto("/v3/");
-  await expect(page.locator(".chart")).toHaveClass(/grown/);
   await expect(page.locator("#flights")).toHaveText("11,759,899");
 });
 
@@ -158,4 +140,26 @@ test("moving the cursor lights the background where it is", async ({ page }) => 
   expect(spot.pos).toBe("fixed");
   expect(spot.pe).toBe("none");
   expect(spot.bg).toContain("radial-gradient");
+});
+
+test("animations run even when the OS asks for reduced motion (Windows animation effects off)", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } })).newPage();
+  await page.goto("/v3/");
+  // the console types on its own, letter by letter
+  await expect.poll(() => page.locator("#q").inputValue(), { timeout: 8000, intervals: [30] }).toMatch(/^SEL?E?C?$/);
+  // a tab click types its query too
+  await page.locator('#tabs [data-tab="bca"]').click();
+  await expect.poll(() => page.locator("#q").inputValue(), { intervals: [20] }).toMatch(/^SELECT i?m?p?$/);
+  await expect(page.locator("#q")).toHaveValue("SELECT impact FROM bca;");
+  // the light follows the cursor
+  await page.mouse.move(400, 300);
+  await expect(page.locator(".spot")).toBeVisible();
+  await expect(page.locator(".grid-lit")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--mx"))).toBe("400px");
+  // hovers ease instead of snapping
+  expect(await page.locator(".card").first().evaluate((el) => getComputedStyle(el).transitionDuration)).toContain("0.25s");
+  // the skill cards drift
+  await page.locator("#skills").scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 500));
+  await expect.poll(() => page.locator("#skill-row").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeLessThan(-20);
 });

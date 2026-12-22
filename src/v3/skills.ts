@@ -1,5 +1,3 @@
-import type { Motion } from "./motion";
-
 /** Extra travel past the last card, so it settles clear of the track's edge. */
 const END_PAD_PX = 48;
 /** Width of the track's right-edge fade (must match the mask in sections.css). */
@@ -27,13 +25,13 @@ export function rowProgress(rowTop: number, viewH: number): number {
 
 /**
  * Skill cards drift sideways as the section scrolls past (no pinning).
- * Only while the section is on screen; never under reduced motion; phones get a native swipe instead.
+ * Only while the section is on screen; phones get a native swipe instead.
  */
-export function initSkills(motion: Motion): void {
+export function initSkills(): void {
   const section = document.querySelector<HTMLElement>("#skills");
   const track = section?.querySelector<HTMLElement>(".skill-track");
   const row = document.querySelector<HTMLElement>("#skill-row");
-  if (!section || !track || !row || motion.isReduced()) return;
+  if (!section || !track || !row) return;
 
   const mobile = typeof window.matchMedia === "function" ? window.matchMedia(MOBILE) : null;
   let visible = typeof IntersectionObserver !== "function";
@@ -41,7 +39,7 @@ export function initSkills(motion: Motion): void {
 
   const frame = (): void => {
     queued = false;
-    if (motion.isReduced() || mobile?.matches) {
+    if (mobile?.matches) {
       row.style.transform = "";
       return;
     }
@@ -66,6 +64,5 @@ export function initSkills(motion: Motion): void {
   }
   window.addEventListener("scroll", request, { passive: true });
   window.addEventListener("resize", request);
-  motion.onChange(request);
   request();
 }

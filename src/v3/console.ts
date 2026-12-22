@@ -1,5 +1,4 @@
 import type { Content } from "./render/esc";
-import type { Motion } from "./motion";
 import type { Panel } from "./panel";
 import { runQuery } from "./query";
 import { renderHint, renderRows } from "./render/hero";
@@ -8,8 +7,6 @@ const NO_META = "—";
 const TYPE_MS = 32;
 
 interface ConsoleOptions {
-  /** Without motion (or when it is reduced), a tab fills its query at once. */
-  motion?: Motion;
   sleep?: (ms: number) => Promise<void>;
 }
 
@@ -77,11 +74,6 @@ export function initConsole(root: HTMLElement, c: Content, panel: Panel, opts: C
       panel.stop();
       const sql = `SELECT impact FROM ${tab.dataset.tab ?? ""};`;
       tabs.forEach((t) => t.classList.toggle("on", t === tab));
-      if (!opts.motion || opts.motion.isReduced()) {
-        input.value = sql;
-        show(sql);
-        return;
-      }
       pending = typeOut(sql, run);
     }),
   );
