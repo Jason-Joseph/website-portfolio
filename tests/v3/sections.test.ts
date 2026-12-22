@@ -31,3 +31,9 @@ test("an apostrophe before the first figure stays a single escaped entity", () =
   expect(h).toContain('Led KPay&#39;s review of <b class="fig">10,000+</b> merchants.');
   expect(h).not.toContain("&#<b");
 });
+
+test("education shows each school's logo, sized and lazy", () => {
+  const h = renderEducation(content);
+  expect(h).toContain('<img src="/logos/nus.png" alt="" width="40" height="40" loading="lazy" decoding="async"');
+  expect(h).toContain('src="/logos/lse.svg"');
+});

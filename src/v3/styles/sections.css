@@ -16,6 +16,8 @@
 .job li { color: var(--soft); padding-left: 18px; position: relative; }
 .job li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 6px; height: 1px; background: var(--mute); }
 .fig { font: 400 1.6em/1 var(--serif); color: var(--ink); letter-spacing: -0.01em; }
+/* In the experience copy, figures stay body-size: ink, a little weight, a thin accent underline and a soft glow. */
+.job .fig { font: inherit; font-weight: 500; letter-spacing: 0; color: var(--ink); padding-bottom: 1px; background: linear-gradient(90deg, rgba(var(--glow), 0.9), rgba(var(--glow), 0.25)) 0 100% / 100% 1px no-repeat; text-shadow: 0 0 18px rgba(var(--glow), 0.35); }
 
 /* ---------- skills ---------- */
 .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px 32px; }
@@ -23,9 +25,11 @@
 .tags li { font: 400 12px/1.4 var(--mono); color: var(--soft); padding: 6px 10px; border: 1px solid var(--hair); border-radius: 8px; overflow-wrap: anywhere; }
 
 /* ---------- education ---------- */
-.edu { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 24px 0; border-top: 1px solid var(--hair); }
+.edu { display: grid; grid-template-columns: 40px 1fr auto; align-items: start; gap: 24px; padding: 24px 0; border-top: 1px solid var(--hair); }
 .edu:last-child { border-bottom: 1px solid var(--hair); }
 .edu p { color: var(--soft); }
+/* Same white tile as the experience logos, so every mark reads on the dark page. */
+.edu > img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: rgba(255, 255, 255, 0.9); padding: 5px; }
 .edu .detail { font-size: 14px; color: var(--mute); margin-top: 4px; }
 
 /* ---------- contact ---------- */
@@ -98,6 +102,8 @@ html.js-motion:not(.reduced) .chart:not(.grown) .bar-col .v { opacity: 0; }
   .job { padding: 22px; }
   .job header { grid-template-columns: 36px 1fr; }
   .job .when { grid-column: 2; text-align: left; }
-  .edu { grid-template-columns: 1fr; gap: 6px; }
+  .edu { grid-template-columns: 36px 1fr; gap: 6px 16px; }
+  .edu > img { width: 36px; height: 36px; }
+  .edu .when { grid-column: 2; }
   .links-list li { grid-template-columns: 1fr; gap: 4px; }
 }

@@ -47,6 +47,7 @@ export function renderEducation(c: Content): string {
   const rows = c.education
     .map(
       (e) => `<div class="edu">
+    <img src="${esc(e.logo)}" alt="" width="40" height="40" loading="lazy" decoding="async" />
     <div><h3>${esc(e.institution)}</h3><p>${esc(e.degree)}</p><p class="detail">${esc(e.details)}</p></div>
     <p class="when">${esc(e.dates)}</p>
   </div>`,
