@@ -234,3 +234,32 @@ test("the cursor light never shows through a card or behind content", async ({ p
   }
   expect(await page.locator(".card").first().evaluate((n) => getComputedStyle(n, "::after").content)).toBe("none");
 });
+
+for (const width of [390, 768, 1440])
+  test(`the page ends on "Get in touch." with a lit horizon at ${width}px`, async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/v3/");
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    const h2 = page.locator("#contact h2");
+    await expect(h2).toHaveText("Get in touch.");
+    // one line, inside the screen
+    const box = await h2.evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const b = r.getBoundingClientRect();
+      return { lines: r.getClientRects().length, left: b.left, right: b.right };
+    });
+    expect(box.lines).toBe(1);
+    expect(box.left).toBeGreaterThanOrEqual(16);
+    expect(box.right).toBeLessThanOrEqual(width - 16);
+    await expect.poll(() => page.locator("#contact").evaluate((el) => Number(el.style.getPropertyValue("--rise")))).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    // the links sit on the planet, below its edge, and nothing covers them
+    const edge = await page.locator(".horizon").evaluate((el) => el.getBoundingClientRect().top);
+    for (const link of await page.locator(".ends a").all()) expect((await link.boundingBox())!.y).toBeGreaterThan(edge);
+    await page.locator(".ends a").first().click({ trial: true });
+    await page.locator("#copy-email").click();
+    await expect(page.locator("#copy-email")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("jjtjiadi02@gmail.com");
+  });

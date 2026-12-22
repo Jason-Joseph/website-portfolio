@@ -87,16 +87,14 @@ export function renderEducation(c: Content): string {
   return `<section class="sec" id="education">${sectionLabel("education")}<h2>Education</h2>${rows}</section>`;
 }
 
+/** The page's closing screen: a plain invitation above a lit horizon, with the links on the planet below it. */
 export function renderContact(c: Content): string {
   const { email, linkedin, github } = c.contact;
-  const links: ReadonlyArray<[string, string, string]> = [
-    ["Email", `mailto:${email}`, email],
-    ["LinkedIn", linkedin, linkedin.replace(/^https?:\/\//, "")],
-    ["GitHub", github, github.replace(/^https?:\/\//, "")],
-    ["CV", CV_PATH, "Download PDF"],
-  ];
-  const items = links
-    .map(([k, href, text]) => `<li><span>${k}</span><a href="${esc(href)}"${k === "CV" ? " download" : ""}>${esc(text)}</a></li>`)
-    .join("");
-  return `<section class="sec contact" id="contact">${sectionLabel("contact")}<h2>${esc("Let's talk.")}</h2><ul class="links-list">${items}</ul></section>`;
+  return `<section class="contact" id="contact">
+  <div class="halo" aria-hidden="true"></div><div class="horizon" aria-hidden="true"></div>
+  ${sectionLabel("contact")}
+  <h2>Get in touch.</h2>
+  <div class="mail"><a href="mailto:${esc(email)}">${esc(email)}</a><button class="btn btn-solid" id="copy-email" type="button" aria-live="polite" hidden>Copy</button></div>
+  <p class="ends"><a href="${esc(linkedin)}">LinkedIn ↗</a><a href="${esc(github)}">GitHub ↗</a><a href="${CV_PATH}" download>Download CV ↓</a></p>
+</section>`;
 }

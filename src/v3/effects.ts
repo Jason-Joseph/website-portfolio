@@ -47,7 +47,7 @@ function initMagnetic(): void {
 }
 
 /** Everything a visitor reads or clicks below the hero, plus the console: the cursor light goes out over these. */
-const CONTENT = "nav, .panel, .label, .sec h2, .profile, .job, .flight, .card, .skill-card, .edu, .links-list, .foot";
+const CONTENT = "nav, .panel, .label, .sec h2, .profile, .job, .flight, .card, .skill-card, .edu, .mail, .ends, .foot";
 
 /** The cursor light belongs to the empty background only. */
 export function initLightGate(): void {

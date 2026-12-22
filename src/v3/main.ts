@@ -17,6 +17,7 @@ import { initEffects, initLightGate } from "./effects";
 import { initConsole } from "./console";
 import { initChart } from "./chart";
 import { initSkills } from "./skills";
+import { initContact } from "./contact";
 import { safeInit } from "./safe";
 
 // The page is complete as baked HTML; each enhancement below runs on its own, so one failing never stops the rest.
@@ -38,3 +39,4 @@ if (hero) {
 }
 if (work) safeInit("chart", () => initChart(work));
 safeInit("skills", initSkills);
+safeInit("contact", initContact);

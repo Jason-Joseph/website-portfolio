@@ -16,12 +16,14 @@ test("education escapes and keeps details", () => {
   expect(h).toContain("Achiever&#39;s Award");
 });
 
-test("contact heading and links, no phone", () => {
+test("contact: plain heading, email first, then LinkedIn, GitHub and CV, no phone", () => {
   const h = renderContact(content);
-  expect(h).toContain("Let&#39;s talk.");
-  expect(h).toContain(content.contact.linkedin);
-  expect(h).toContain(content.contact.github);
+  expect(h).toContain("<h2>Get in touch.</h2>");
+  const hrefs = [...h.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  expect(hrefs).toEqual([`mailto:${content.contact.email}`, content.contact.linkedin, content.contact.github, "/Jason-Joseph-Tjiadi-CV.pdf"]);
+  expect(h).toMatch(/<button[^>]*id="copy-email"[^>]* hidden/); // copying needs JS, so JS reveals it
   expect(h).not.toContain(content.contact.phone);
+  expect(h).not.toContain(content.contact.availability);
 });
 
 test("skills renders all five categories", () => expect(renderSkills(content).match(/<h3/g)!.length).toBe(5));

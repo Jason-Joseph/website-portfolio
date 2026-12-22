@@ -67,15 +67,23 @@
 .edu > img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: rgba(255, 255, 255, 0.9); padding: 5px; }
 .edu .detail { font-size: 14px; color: var(--mute); margin-top: 4px; }
 
-/* ---------- contact ---------- */
-.contact { padding-bottom: 120px; }
-.contact h2 { font-size: clamp(64px, 11vw, 160px); font-style: italic; margin-bottom: 40px; }
-.links-list { list-style: none; padding: 0; display: grid; gap: 0; }
-.links-list li { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--hair); }
-.links-list span { font: 400 12px/1.8 var(--mono); color: var(--mute); }
-/* Links draw their underline in from the left. */
-.links-list a { font-size: 18px; overflow-wrap: anywhere; background: linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 0 100% / 0 1px no-repeat; transition: color 0.25s, background-size 0.25s var(--out); }
-.links-list a:hover, .links-list a:focus-visible { color: rgb(var(--glow)); background-size: 100% 1px; }
+/* ---------- contact: the closing horizon ---------- */
+/* --rise runs 0 to 1 as the section scrolls in (contact.ts); without JS it stays fully lit. */
+.contact { position: relative; isolation: isolate; overflow: hidden; margin-top: 140px; padding: 120px 20px 56px; text-align: center; }
+.contact h2 { margin: 24px 0 0; font: 500 clamp(48px, 11.6vw, 168px)/1.05 var(--sans); letter-spacing: -0.055em; }
+.halo, .horizon { position: absolute; left: 50%; z-index: -1; pointer-events: none; }
+.halo { bottom: -120px; width: min(1200px, 130vw); height: 560px; background: radial-gradient(closest-side, rgba(var(--glow), 0.4), transparent); opacity: calc(0.2 + 0.8 * var(--rise, 1)); transform: translateX(-50%); }
+.horizon { top: calc(100% - 160px); width: max(1100px, 180vw); aspect-ratio: 26 / 15; border-radius: 50%; background: var(--bg); border: 1.5px solid #c9d7ff; box-shadow: 0 -6px 50px rgba(var(--glow), calc(0.15 + 0.65 * var(--rise, 1))); transform: translate(-50%, calc((1 - var(--rise, 1)) * 70px)); }
+.mail { display: inline-flex; align-items: center; gap: 24px; max-width: 100%; margin-top: 48px; padding: 8px 8px 8px 28px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; background: #111317; transition: border-color 0.25s; }
+.mail:hover { border-color: rgba(var(--glow), 0.6); }
+.mail a { font-size: 17px; line-height: 46px; transition: color 0.25s; }
+.mail a:hover { color: rgb(var(--glow)); }
+.mail:has(button[hidden]) { padding-right: 28px; }
+.mail .btn { min-width: 96px; height: 46px; justify-content: center; border: 0; cursor: pointer; }
+.mail .btn[hidden] { display: none; }
+.ends { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 36px; margin-top: 190px; font: 500 15px/1.6 var(--sans); color: var(--soft); }
+.ends a { padding: 6px 0; transition: color 0.25s; }
+.ends a:hover { color: var(--ink); }
 
 /* ---------- the flight story, opening Selected work ---------- */
 .flight { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: end; padding: 36px; margin-bottom: 28px; border: 1px solid var(--hair); border-radius: 22px; background: radial-gradient(120% 90% at 100% 0%, rgba(var(--glow), 0.07), transparent 60%), var(--surface); scroll-margin-top: 96px; }
@@ -156,5 +164,8 @@ html.js-motion .chart:not(.grown) .bar-col .v { opacity: 0; }
   .edu { grid-template-columns: 36px 1fr; gap: 6px 16px; }
   .edu > img { width: 36px; height: 36px; }
   .edu .when { grid-column: 2; }
-  .links-list li { grid-template-columns: 1fr; gap: 4px; }
+  .contact { margin-top: 96px; padding-top: 96px; }
+  .mail { gap: 12px; padding-left: 20px; }
+  .mail a { font-size: 15px; }
+  .ends { gap: 4px 24px; }
 }
