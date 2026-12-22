@@ -32,6 +32,9 @@ test("no page errors and no Google Fonts on /v3/", async ({ page }) => {
   const errors: string[] = [];
   const hosts: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   page.on("request", (r) => hosts.push(new URL(r.url()).host));
   await page.goto("/v3/");
   await page.waitForLoadState("networkidle");
@@ -48,4 +51,65 @@ test("OS reduced motion without JavaScript shows the hero still and visible", as
   );
   expect(opacity).toEqual(["1", "1", "1", "1"]);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("console edits live", async ({ page }) => {
+  await page.goto("/v3/");
+  await page.fill("#q", "SELECT tools FROM bca");
+  await expect(page.locator("#rows")).toContainText("Power BI");
+  await expect(page.locator("#tabs .on")).toHaveText("bca");
+});
+
+test("console typo shows a hint", async ({ page }) => {
+  await page.goto("/v3/");
+  await page.fill("#q", "SELECT x FROM kpay");
+  await expect(page.locator("#rows .miss")).toBeVisible();
+  await expect(page.locator("#rows .miss")).toHaveText('no column "x" in kpay · try impact, role, dates, tools');
+});
+
+test("a keyboard user can pick a day on the flight chart", async ({ page }) => {
+  await page.goto("/v3/");
+  await page.locator('.bar-col[data-i="5"]').focus();
+  await expect(page.locator("#readout")).toHaveText("Sat · 39.0 min average delay");
+});
+
+test("no JS: bars at full height and skill cards readable", async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await page.goto("/v3/");
+  const fri = page.locator('.bar-col[data-i="4"] i');
+  expect(await fri.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(200);
+  await expect(page.locator(".skill-card")).toHaveCount(5);
+  await expect(page.locator("#flights")).toHaveText("11,759,899");
+});
+
+test("reduced motion with JS: chart grown and count exact without scrolling to it", async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+  await page.goto("/v3/");
+  await expect(page.locator(".chart")).toHaveClass(/grown/);
+  await expect(page.locator("#flights")).toHaveText("11,759,899");
+});
+
+test("experience figures are body size", async ({ page }) => {
+  await page.goto("/v3/");
+  const [fig, li] = await page.evaluate(() =>
+    [".job .fig", ".job li"].map((s) => getComputedStyle(document.querySelector(s)!).fontSize),
+  );
+  expect(fig).toBe(li);
+});
+
+test("skills drift on scroll at desktop width", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/v3/");
+  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("#skills")!.offsetTop - 300));
+  await expect.poll(() => page.locator("#skill-row").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
+});
+
+test("phones swipe the skill cards natively, with no drift", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/v3/");
+  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("#skills")!.offsetTop - 300));
+  await page.waitForTimeout(300);
+  const track = page.locator(".skill-track");
+  expect(await track.evaluate((el) => getComputedStyle(el).overflowX)).toBe("auto");
+  expect(await page.locator("#skill-row").evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 });
