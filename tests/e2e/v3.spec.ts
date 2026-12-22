@@ -142,3 +142,17 @@ test("focusing the console mid-animation never leaves it blank", async ({ page }
   await expect(page.locator("#rows .row")).toHaveCount(3);
   await expect(page.locator("#q")).toHaveValue(/;$/);
 });
+
+test("moving the cursor lights the background where it is", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/v3/");
+  await page.mouse.move(300, 420);
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--mx"))).toBe("300px");
+  const spot = await page.locator(".spot").evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { pos: cs.position, bg: cs.backgroundImage, pe: cs.pointerEvents };
+  });
+  expect(spot.pos).toBe("fixed");
+  expect(spot.pe).toBe("none");
+  expect(spot.bg).toContain("radial-gradient");
+});

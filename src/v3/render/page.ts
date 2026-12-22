@@ -15,7 +15,7 @@ export function renderPage(c: Content): string {
     renderContact(c),
   ];
   return [
-    `<div class="grid" aria-hidden="true"></div><div class="grid-lit" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>`,
+    `<div class="grid" aria-hidden="true"></div><div class="grid-lit" aria-hidden="true"></div><div class="spot" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>`,
     renderNav(c),
     `<main id="top">${sections.join("\n")}</main>`,
     renderFooter(c),

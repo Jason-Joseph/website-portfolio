@@ -20,3 +20,6 @@ test("page has no motion toggle and no phone or availability", () => {
   expect(h).not.toContain(content.contact.phone);
   expect(h).not.toContain(content.contact.availability);
 });
+
+test("the page carries a cursor glow layer behind the content", () =>
+  expect(renderPage(content)).toContain('<div class="spot" aria-hidden="true"></div>'));
