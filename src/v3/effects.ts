@@ -50,6 +50,21 @@ function initMagnetic(motion: Motion): void {
   });
 }
 
+/** Cards keep the cursor position in --cx/--cy, for the soft light their hover draws there. */
+export function initCardLight(): void {
+  document.querySelectorAll<HTMLElement>(".card, .skill-card").forEach((el) => {
+    el.addEventListener(
+      "pointermove",
+      (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--cx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--cy", `${e.clientY - r.top}px`);
+      },
+      { passive: true },
+    );
+  });
+}
+
 function initNav(): void {
   const nav = document.querySelector("nav");
   if (!nav) return;
@@ -88,7 +103,14 @@ export function initEffects(motion: Motion): void {
   initNav();
   if (!panel) return;
 
+  // The pose loop runs only while the panel is on screen, so the page idles once you scroll past it.
+  let visible = typeof IntersectionObserver !== "function";
+  let looping = false;
   const frame = (): void => {
+    if (!visible) {
+      looping = false;
+      return;
+    }
     const reduced = motion.isReduced();
     tilt = reduced
       ? { x: 0, y: 0 }
@@ -99,5 +121,16 @@ export function initEffects(motion: Motion): void {
     panel.style.setProperty("--sc", `${pose.sc}`);
     requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  const run = (): void => {
+    if (looping) return;
+    looping = true;
+    requestAnimationFrame(frame);
+  };
+  if (!visible) {
+    new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      if (visible) run();
+    }).observe(panel);
+  }
+  run();
 }

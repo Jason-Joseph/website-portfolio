@@ -14,23 +14,30 @@ import "./styles/sections.css";
 import content from "../content";
 import { createMotion } from "./motion";
 import { createPanel } from "./panel";
-import { initEffects } from "./effects";
+import { initEffects, initCardLight } from "./effects";
 import { initConsole } from "./console";
 import { initChart } from "./chart";
 import { initSkills } from "./skills";
+import { safeInit } from "./safe";
 
+// The page is complete as baked HTML; each enhancement below runs on its own, so one failing never stops the rest.
 const motion = createMotion(window);
-initEffects(motion);
 const hero = document.querySelector<HTMLElement>(".hero");
+const work = document.querySelector<HTMLElement>("#work");
+const reportAsync = (name: string) => (err: unknown) => console.error(`[v3] ${name} failed`, err);
+
+safeInit("effects", () => initEffects(motion));
+safeInit("card light", initCardLight);
 if (hero) {
-  const panel = createPanel(hero, content.queryPanel, { motion });
-  void panel.start();
-  initConsole(hero, content, panel);
-  // The OS setting turning motion back on resumes the cycle; start() ignores a call while one is running.
-  motion.onChange((reduced) => {
-    if (!reduced) void panel.start();
+  safeInit("console", () => {
+    const panel = createPanel(hero, content.queryPanel, { motion });
+    panel.start().catch(reportAsync("panel"));
+    initConsole(hero, content, panel);
+    // The OS setting turning motion back on resumes the cycle; start() ignores a call while one runs or after a stop.
+    motion.onChange((reduced) => {
+      if (!reduced) panel.start().catch(reportAsync("panel"));
+    });
   });
 }
-const work = document.querySelector<HTMLElement>("#work");
-if (work) initChart(work, motion);
-initSkills(motion);
+if (work) safeInit("chart", () => initChart(work, motion));
+safeInit("skills", () => initSkills(motion));

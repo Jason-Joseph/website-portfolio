@@ -1,5 +1,6 @@
 import content from "../../src/content";
 import { renderExperience, renderSkills, renderEducation, renderContact } from "../../src/v3/render/sections";
+import { renderPage } from "../../src/v3/render/page";
 
 test("experience shows both roles in order with every highlight", () => {
   const h = renderExperience(content);
@@ -36,4 +37,14 @@ test("education shows each school's logo, sized and lazy", () => {
   const h = renderEducation(content);
   expect(h).toContain('<img src="/logos/nus.png" alt="" width="40" height="40" loading="lazy" decoding="async"');
   expect(h).toContain('src="/logos/lse.svg"');
+});
+
+test("every v3 image is sized, lazy and decoded off the main thread", () => {
+  const imgs = renderPage(content).match(/<img [^>]*>/g) ?? [];
+  expect(imgs.length).toBeGreaterThan(0);
+  for (const tag of imgs) {
+    expect(tag).toMatch(/width="\d+" height="\d+"/);
+    expect(tag).toContain('loading="lazy"');
+    expect(tag).toContain('decoding="async"');
+  }
 });

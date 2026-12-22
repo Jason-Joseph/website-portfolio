@@ -22,7 +22,7 @@ export function renderExperience(c: Content): string {
     .map(
       (e) => `<article class="job">
     <header>
-      <img src="${esc(e.logo)}" alt="" width="36" height="36" loading="lazy" />
+      <img src="${esc(e.logo)}" alt="" width="36" height="36" loading="lazy" decoding="async" />
       <div><h3>${esc(e.role)}</h3><p class="org">${esc(e.shortName)} · ${esc(e.company)}</p></div>
       <p class="when">${esc(e.dates)}<br />${esc(e.location)}</p>
     </header>
