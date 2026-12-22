@@ -51,3 +51,7 @@ nav.scrolled { background: rgba(8, 9, 11, 0.72); backdrop-filter: blur(14px) sat
 @media (max-width: 720px) {
   .links { display: none; }
 }
+
+/* ---------- reduced motion (html.reduced, set by motion.ts) ---------- */
+html.reduced *, html.reduced *::before, html.reduced *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html.reduced .hero .w, html.reduced .sub, html.reduced .ctas, html.reduced .stage { opacity: 1; filter: none; transform: none; }

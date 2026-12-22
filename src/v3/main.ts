@@ -11,3 +11,17 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/hero.css";
 import "./styles/sections.css";
+import content from "../content";
+import { createMotion } from "./motion";
+import { createPanel } from "./panel";
+
+const motion = createMotion(window, document.querySelector<HTMLButtonElement>("#motion"));
+const hero = document.querySelector<HTMLElement>(".hero");
+if (hero) {
+  const panel = createPanel(hero, content.queryPanel, { motion });
+  void panel.start();
+  // Turning motion back on resumes the cycle; start() ignores a call while one is running.
+  motion.onChange((reduced) => {
+    if (!reduced) void panel.start();
+  });
+}
