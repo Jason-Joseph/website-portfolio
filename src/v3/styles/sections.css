@@ -37,58 +37,64 @@
 .links-list a { font-size: 18px; overflow-wrap: anywhere; transition: color 0.3s; }
 .links-list a:hover { color: rgb(var(--glow)); }
 
-/* ---------- the signal ---------- */
-.signal-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: end; }
+/* ---------- the flight story, opening Selected work ---------- */
+.flight { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: end; padding: 36px; margin-bottom: 28px; border: 1px solid var(--hair); border-radius: 22px; background: radial-gradient(120% 90% at 100% 0%, rgba(var(--glow), 0.07), transparent 60%), rgba(255, 255, 255, 0.015); scroll-margin-top: 96px; }
+.signal-text .kicker { font: 400 11px/1 var(--mono); color: rgb(var(--glow)); letter-spacing: 0.04em; text-transform: uppercase; }
+.signal-text h3 { margin: 12px 0 22px; font: 500 15px/1.4 var(--sans); color: var(--soft); }
 .signal-text p { color: var(--soft); margin-top: 10px; }
 .signal-text .big { color: var(--ink); font-size: 18px; margin: 0 0 18px; }
-.signal-text .big .fig { font-size: clamp(44px, 5vw, 64px); display: block; line-height: 1; margin-bottom: 4px; }
+.signal-text .big .fig { font-size: clamp(44px, 5vw, 64px); display: block; line-height: 1; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
 .signal-text .finding { color: var(--ink); }
 .signal-text .method { font: 400 12px/1.6 var(--mono); color: var(--mute); margin: 22px 0 18px; }
+.chart-wrap { margin: 0; }
 /* Bottom padding holds the day labels, so the axis and the bars share one baseline. */
 .chart { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 12px; height: 340px; margin: 0; padding-bottom: 26px; }
 .axis { display: flex; flex-direction: column; justify-content: space-between; font: 400 11px/1 var(--mono); color: var(--mute); }
 .axis span:first-child { transform: translateY(-50%); }
 .axis span:last-child { transform: translateY(50%); }
 .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; align-items: end; border-bottom: 1px solid var(--hair-2); padding-bottom: 0; position: relative; }
-.bar-col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.bar-col { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.bar-col:focus-visible { outline: 1px solid rgba(var(--glow), 0.6); outline-offset: 4px; border-radius: 6px; }
 /* flex: none so the label can never shrink a bar: heights must stay true to the data. */
-.bar-col i { flex: none; width: 100%; height: var(--h); border-radius: 6px 6px 0 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)); }
+.bar-col i { flex: none; width: 100%; height: var(--h); border-radius: 6px 6px 0 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)); transform-origin: bottom; transition: transform 0.7s var(--out) calc(var(--i, 0) * 60ms), filter 0.2s, box-shadow 0.2s; }
 .bar-col.worst i { background: linear-gradient(180deg, rgba(var(--glow), 0.9), rgba(var(--glow), 0.25)); box-shadow: 0 0 30px rgba(var(--glow), 0.35); }
 .bar-col.best i { background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12)); }
-.bar-col .v { position: absolute; bottom: calc(var(--h) + 8px); font: 400 11px/1 var(--mono); color: var(--soft); }
-.bar-col b { position: absolute; bottom: -24px; font: 400 11px/1 var(--mono); color: var(--mute); }
-/* A wrapper, not the table itself: tables ignore width and would widen the page. */
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bar-col:hover i, .bar-col.on i { filter: brightness(1.2); }
+.bar-col .v { position: absolute; bottom: calc(var(--h) + 8px); font: 400 11px/1 var(--mono); color: var(--soft); transition: opacity 0.4s calc(0.5s + var(--i, 0) * 60ms), color 0.2s; }
+.bar-col.on .v, .bar-col.on b { color: var(--ink); }
+.bar-col b { position: absolute; bottom: -24px; font: 400 11px/1 var(--mono); color: var(--mute); transition: color 0.2s; }
+/* With JS (and motion), bars wait at zero until the chart scrolls in; without JS they stand at full height. */
+html.js-motion:not(.reduced) .chart:not(.grown) .bar-col i { transform: scaleY(0); }
+html.js-motion:not(.reduced) .chart:not(.grown) .bar-col .v { opacity: 0; }
+.readout { margin: 18px 0 0; font: 400 13px/1 var(--mono); color: var(--ink); }
+.readout::before { content: "▸ "; color: rgb(var(--glow)); }
 
-/* ---------- work ---------- */
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+/* ---------- work cards: three across, then two across ---------- */
+.cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+.card.span-2 { grid-column: span 2; }
+.card.span-3 { grid-column: span 3; }
 .card { display: flex; flex-direction: column; border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, 0.02); transition: border-color 0.3s, transform 0.5s var(--out); }
 .card:hover { border-color: var(--hair-2); transform: translateY(-3px); }
 .card .media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #111317; border-bottom: 1px solid var(--hair); }
-/* Absolute so a tall image cannot stretch the 16:10 frame. */
+.card.span-3 .media { aspect-ratio: 16 / 7; }
+/* Absolute so a tall image cannot stretch the frame. */
 .card .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .card .ph { width: 100%; height: 100%; display: grid; place-items: center; background: radial-gradient(circle at 50% 0%, rgba(var(--glow), 0.18), transparent 70%); font: 400 56px/1 var(--serif); color: var(--mute); }
 .badge { position: absolute; top: 12px; left: 12px; font: 400 11px/1 var(--mono); padding: 6px 10px; border-radius: 999px; background: rgba(8, 9, 11, 0.8); border: 1px solid rgba(var(--glow), 0.5); }
 .card .body { padding: 22px; display: grid; gap: 10px; }
-.card p, .more p { color: var(--soft); font-size: 14px; }
-.more { list-style: none; padding: 0; margin-top: 40px; }
-.more a { display: grid; grid-template-columns: 48px 1fr auto; gap: 18px; padding: 22px 0; border-top: 1px solid var(--hair); transition: background 0.3s; }
-.more li:last-child a { border-bottom: 1px solid var(--hair); }
-.more .idx, .more .go { font: 400 12px/1.6 var(--mono); color: var(--mute); }
-.more a:hover .go { color: rgb(var(--glow)); }
-.more .tags { margin-top: 10px; }
+.card p { color: var(--soft); font-size: 14px; }
 
 @media (max-width: 900px) {
-  .signal-grid { grid-template-columns: 1fr; }
+  .flight { grid-template-columns: 1fr; padding: 24px; }
   .cards { grid-template-columns: 1fr; }
+  .card.span-2, .card.span-3 { grid-column: auto; }
+  .card.span-3 .media { aspect-ratio: 16 / 10; }
 }
 
 @media (max-width: 720px) {
   .sec { padding-top: 96px; }
   .chart { height: 260px; }
   .bars { gap: 6px; }
-  .more a { grid-template-columns: 32px 1fr; }
-  .more .go { display: none; }
   .job { padding: 22px; }
   .job header { grid-template-columns: 36px 1fr; }
   .job .when { grid-column: 2; text-align: left; }

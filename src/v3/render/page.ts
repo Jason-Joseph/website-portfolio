@@ -2,7 +2,6 @@ import type { Content } from "./esc";
 import { renderNav, renderFooter } from "./chrome";
 import { renderHero } from "./hero";
 import { renderExperience, renderSkills, renderEducation, renderContact } from "./sections";
-import { renderSignal } from "./signal";
 import { renderWork } from "./work";
 
 /** The full v3 page body, baked into v3/index.html at build time. */
@@ -10,7 +9,6 @@ export function renderPage(c: Content): string {
   const sections: string[] = [
     renderHero(c),
     renderExperience(c),
-    renderSignal(c),
     renderWork(c),
     renderSkills(c),
     renderEducation(c),

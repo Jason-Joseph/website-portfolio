@@ -1,6 +1,10 @@
-import { FEATURED_PROJECTS, type ProjectItem } from "../../content";
+import type { ProjectItem } from "../../content";
 import { esc, type Content } from "./esc";
 import { sectionLabel } from "./sections";
+import { renderFlight } from "./signal";
+
+/** The first three cards share a row; the last two split the next one. */
+const WIDE_FROM = 3;
 
 export interface CardView {
   description: string;
@@ -8,10 +12,9 @@ export interface CardView {
   image?: string;
 }
 
-/** Story projects are told in The Signal; the rest split into featured and more. */
-export function pickWork(projects: ProjectItem[]): { featured: ProjectItem[]; more: ProjectItem[] } {
-  const rows = projects.filter((p) => !p.story);
-  return { featured: rows.slice(0, FEATURED_PROJECTS), more: rows.slice(FEATURED_PROJECTS) };
+/** The cards: every project except the flight story (shown above them) and those hidden from v3. */
+export function pickWork(projects: ProjectItem[]): ProjectItem[] {
+  return projects.filter((p) => !p.story && !p.hideV3);
 }
 
 /** v3 fields win. A v3 rewrite without its own image shows no image, never the v2 cover. */
@@ -33,27 +36,22 @@ function tagList(tags: string[]): string {
   return `<ul class="tags">${tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
 }
 
-function card(p: ProjectItem): string {
+function card(p: ProjectItem, i: number): string {
   const v = cardView(p);
+  const wide = i >= WIDE_FROM;
   const media = v.image
-    ? `<img src="${thumbOf(v.image)}" alt="${esc(p.imageAlt ?? "")}" loading="lazy" />`
+    ? `<img src="${esc(thumbOf(v.image))}" srcset="${esc(`${thumbOf(v.image)} 384w, ${v.image} 960w`)}" sizes="(max-width: 900px) 100vw, ${wide ? 540 : 360}px" alt="${esc(p.imageAlt ?? "")}" width="384" height="240" loading="lazy" decoding="async" />`
     : `<div class="ph" aria-hidden="true"><span>${esc(p.index)}</span></div>`;
   const badge = p.badge ? `<span class="badge">${esc(p.badge)}</span>` : "";
-  return `<a class="card"${linkAttrs(p.link)}>
+  return `<a class="card ${wide ? "span-3" : "span-2"}"${linkAttrs(p.link)}>
     <div class="media">${media}${badge}</div>
     <div class="body"><h3>${esc(p.title)}</h3><p>${esc(v.description)}</p>${tagList(v.tags)}</div>
   </a>`;
 }
 
-function listRow(p: ProjectItem): string {
-  const v = cardView(p);
-  return `<li><a${linkAttrs(p.link)}><span class="idx">${esc(p.index)}</span><div><h3>${esc(p.title)}</h3><p>${esc(v.description)}</p>${tagList(v.tags)}</div><span class="go" aria-hidden="true">↗</span></a></li>`;
-}
-
 export function renderWork(c: Content): string {
-  const { featured, more } = pickWork(c.projects);
   return `<section class="sec" id="work">${sectionLabel("selected work")}<h2>Selected work</h2>
-  <div class="cards">${featured.map(card).join("")}</div>
-  <ul class="more">${more.map(listRow).join("")}</ul>
+  ${renderFlight(c)}
+  <div class="cards">${pickWork(c.projects).map(card).join("")}</div>
 </section>`;
 }

@@ -16,6 +16,7 @@ import { createMotion } from "./motion";
 import { createPanel } from "./panel";
 import { initEffects } from "./effects";
 import { initConsole } from "./console";
+import { initChart } from "./chart";
 
 const motion = createMotion(window);
 initEffects(motion);
@@ -29,3 +30,5 @@ if (hero) {
     if (!reduced) void panel.start();
   });
 }
+const work = document.querySelector<HTMLElement>("#work");
+if (work) initChart(work, motion);
