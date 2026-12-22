@@ -95,6 +95,9 @@ test("experience figures are body size", async ({ page }) => {
     [".job .fig", ".job li"].map((s) => getComputedStyle(document.querySelector(s)!).fontSize),
   );
   expect(fig).toBe(li);
+  // emphasis is a soft tint behind the figure, not a hairline under it
+  const bg = await page.locator(".job .fig").first().evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bg).toBe("none");
 });
 
 test("skills drift on scroll at desktop width", async ({ page }) => {

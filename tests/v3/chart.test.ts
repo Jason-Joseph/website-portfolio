@@ -55,3 +55,37 @@ test("before the chart scrolls in, the flight count already reads the exact tota
     globalThis.IntersectionObserver = original;
   }
 });
+
+const mouse = (type: string): Event => {
+  const e = new Event(type, { bubbles: false });
+  Object.defineProperty(e, "pointerType", { value: "mouse" });
+  return e;
+};
+
+test("hovering marks the chart as picking; leaving it goes back to the result highlight", () => {
+  mount();
+  const bars = q(".bars") as HTMLElement;
+  (q('[data-i="2"]') as HTMLElement).dispatchEvent(mouse("pointerenter"));
+  expect(bars.classList.contains("picking")).toBe(true);
+  expect(q('[data-i="2"]')!.classList.contains("on")).toBe(true);
+  bars.dispatchEvent(mouse("pointerleave"));
+  expect(bars.classList.contains("picking")).toBe(false);
+  expect(q("#readout")!.textContent).toBe("Fri · 44.9 min average delay");
+  expect(q(".bar-col.on")!.getAttribute("data-i")).toBe("4");
+});
+
+test("keyboard focus leaving the chart also goes back to the result", () => {
+  mount();
+  (q('[data-i="0"]') as HTMLElement).dispatchEvent(new Event("focus"));
+  (q(".bars") as HTMLElement).dispatchEvent(new FocusEvent("focusout", { relatedTarget: document.body }));
+  expect(q("#readout")!.textContent).toBe("Fri · 44.9 min average delay");
+});
+
+test("a tap keeps its pick (touch pointers do not reset on leave)", () => {
+  mount();
+  (q('[data-i="6"]') as HTMLButtonElement).click();
+  const e = new Event("pointerleave");
+  Object.defineProperty(e, "pointerType", { value: "touch" });
+  (q(".bars") as HTMLElement).dispatchEvent(e);
+  expect(q("#readout")!.textContent).toBe("Sun · 43.7 min average delay");
+});

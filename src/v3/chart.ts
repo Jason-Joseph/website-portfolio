@@ -2,6 +2,8 @@ import type { Motion } from "./motion";
 
 const COUNT_MS = 1200;
 const IN_VIEW = 0.35;
+/** Entrance length: the last bar's 360ms stagger plus its 700ms grow, rounded up. */
+const SETTLE_MS = 1200;
 
 const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
 
@@ -29,20 +31,41 @@ export function initChart(root: HTMLElement, motion: Motion): void {
   const chart = root.querySelector<HTMLElement>(".chart");
   const readout = root.querySelector<HTMLElement>("#readout");
   const flights = root.querySelector<HTMLElement>("#flights");
+  const group = root.querySelector<HTMLElement>(".bars");
   const bars = Array.from(root.querySelectorAll<HTMLButtonElement>(".bar-col[data-readout]"));
   if (!chart || !readout) return;
+  // The result highlight the chart rests on: the worst day, as baked into the HTML.
+  const resting = bars.find((b) => b.classList.contains("worst")) ?? bars[0];
 
   const pick = (bar: HTMLButtonElement): void => {
     readout.textContent = bar.dataset.readout ?? "";
     bars.forEach((b) => b.classList.toggle("on", b === bar));
+    group?.classList.add("picking");
+  };
+  const rest = (): void => {
+    group?.classList.remove("picking");
+    if (resting) pick(resting);
+    group?.classList.remove("picking");
   };
   bars.forEach((bar) => {
     for (const type of ["pointerenter", "focus", "click"]) bar.addEventListener(type, () => pick(bar));
   });
+  // A mouse leaving, or focus leaving the chart, returns it to the result. A tap keeps its pick.
+  group?.addEventListener("pointerleave", (e) => {
+    if ((e as PointerEvent).pointerType === "mouse") rest();
+  });
+  group?.addEventListener("focusout", (e) => {
+    const next = (e as FocusEvent).relatedTarget;
+    if (!(next instanceof Node) || !group.contains(next)) rest();
+  });
 
   const to = Number(flights?.dataset.to);
+  const settle = (): void => {
+    window.setTimeout(() => chart.classList.add("settled"), SETTLE_MS);
+  };
   const finish = (): void => {
     chart.classList.add("grown");
+    chart.classList.add("settled");
     if (flights && to) flights.textContent = to.toLocaleString("en-US");
   };
   if (motion.isReduced() || typeof IntersectionObserver !== "function") {
@@ -57,6 +80,7 @@ export function initChart(root: HTMLElement, motion: Motion): void {
       if (motion.isReduced() || !flights || !to) finish();
       else {
         chart.classList.add("grown");
+        settle();
         countUp(flights, to);
       }
     },

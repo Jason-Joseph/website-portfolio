@@ -16,8 +16,8 @@
 .job li { color: var(--soft); padding-left: 18px; position: relative; }
 .job li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 6px; height: 1px; background: var(--mute); }
 .fig { font: 400 1.6em/1 var(--serif); color: var(--ink); letter-spacing: -0.01em; }
-/* In the experience copy, figures stay body-size: ink, a little weight, a thin accent underline and a soft glow. */
-.job .fig { font: inherit; font-weight: 500; letter-spacing: 0; color: var(--ink); padding-bottom: 1px; background: linear-gradient(90deg, rgba(var(--glow), 0.9), rgba(var(--glow), 0.25)) 0 100% / 100% 1px no-repeat; text-shadow: 0 0 18px rgba(var(--glow), 0.35); }
+/* In the experience copy, figures stay body-size: ink, a little weight, set on a soft accent tint. */
+.job .fig { font: inherit; font-weight: 500; letter-spacing: 0; color: var(--ink); padding: 1px 6px; margin: 0 1px; border-radius: 6px; background-color: rgba(var(--glow), 0.12); box-shadow: inset 0 0 0 1px rgba(var(--glow), 0.18); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* ---------- skills ---------- */
 /* One row of cards inside the content width; skills.ts drifts it sideways on scroll. */
@@ -25,6 +25,15 @@
 .skill-row { display: flex; gap: 20px; width: max-content; will-change: transform; }
 .skill-card { position: relative; transition: border-color 0.25s; flex: none; width: 320px; display: grid; align-content: start; gap: 6px; padding: 26px; border: 1px solid var(--hair); border-radius: 18px; background: rgba(255, 255, 255, 0.02); }
 .skill-card:hover { border-color: var(--hair-2); }
+.skill-card { overflow: hidden; }
+.skill-card > :not(.mark-bg) { position: relative; } /* text stays above the faint corner icon */
+.skill-head { display: flex; align-items: center; justify-content: space-between; }
+.skill-card .ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; color: rgb(var(--glow)); background: rgba(var(--glow), 0.1); box-shadow: inset 0 0 0 1px rgba(var(--glow), 0.22); transition: transform 0.25s var(--out), background 0.25s; }
+.skill-card .ico svg { width: 20px; height: 20px; }
+.skill-card:hover .ico { transform: scale(1.06); background: rgba(var(--glow), 0.16); }
+/* The same icon, large and faint in the corner, so each card has a picture and not only text. */
+.skill-card .mark-bg { position: absolute; right: -18px; bottom: -18px; width: 132px; height: 132px; color: rgb(var(--glow)); opacity: 0.06; pointer-events: none; transition: opacity 0.25s, transform 0.25s var(--out); }
+.skill-card:hover .mark-bg { opacity: 0.1; transform: rotate(-4deg); }
 .skill-card .n { font: 400 11px/1 var(--mono); color: rgb(var(--glow)); }
 .skill-card h3 { margin-top: 18px; font: 400 26px/1.1 var(--serif); letter-spacing: -0.01em; }
 .tags { list-style: none; padding: 0; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -72,8 +81,16 @@
 .bar-col i { flex: none; width: 100%; height: var(--h); border-radius: 6px 6px 0 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)); transform-origin: bottom; transition: transform 0.7s var(--out) calc(var(--i, 0) * 60ms), filter 0.2s, box-shadow 0.2s; }
 .bar-col.worst i { background: linear-gradient(180deg, rgba(var(--glow), 0.9), rgba(var(--glow), 0.25)); box-shadow: 0 0 30px rgba(var(--glow), 0.35); }
 .bar-col.best i { background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12)); }
-.bar-col:hover i, .bar-col.on i { filter: brightness(1.2); }
-.bar-col .v { position: absolute; bottom: calc(var(--h) + 8px); font: 400 11px/1 var(--mono); color: var(--soft); transition: opacity 0.4s calc(0.5s + var(--i, 0) * 60ms), color 0.2s; }
+/* Picking (hover or focus): the chosen bar pops wider in bright silver, the rest step back.
+   No vertical lift, so every bar still stands on the zero baseline. */
+.bar-col i { transform-origin: bottom; }
+.bars.picking .bar-col i { opacity: 0.4; transition: transform 0.2s var(--out), opacity 0.2s, filter 0.2s, box-shadow 0.2s; }
+.bars.picking .bar-col.on i { opacity: 1; transform: scaleX(1.14); background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.35)); box-shadow: 0 0 34px rgba(255, 255, 255, 0.28); }
+.bars.picking .bar-col.on .v { transform: translateY(-4px) scale(1.25); color: var(--ink); }
+.bar-col .v { transform-origin: bottom center; }
+/* Once grown, drop the entrance stagger so un-picking a bar is as quick as picking it. */
+.chart.settled .bar-col i, .chart.settled .bar-col .v { transition-delay: 0s; }
+.bar-col .v { position: absolute; bottom: calc(var(--h) + 8px); font: 400 11px/1 var(--mono); color: var(--soft); transition: opacity 0.4s calc(0.5s + var(--i, 0) * 60ms), color 0.2s, transform 0.2s var(--out); }
 .bar-col.on .v, .bar-col.on b { color: var(--ink); }
 .bar-col b { position: absolute; bottom: -24px; font: 400 11px/1 var(--mono); color: var(--mute); transition: color 0.2s; }
 /* With JS (and motion), bars wait at zero until the chart scrolls in; without JS they stand at full height. */

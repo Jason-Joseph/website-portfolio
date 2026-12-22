@@ -32,7 +32,7 @@ if (hero) {
   safeInit("console", () => {
     const panel = createPanel(hero, content.queryPanel, { motion });
     panel.start().catch(reportAsync("panel"));
-    initConsole(hero, content, panel);
+    initConsole(hero, content, panel, { motion });
     // The OS setting turning motion back on resumes the cycle; start() ignores a call while one runs or after a stop.
     motion.onChange((reduced) => {
       if (!reduced) panel.start().catch(reportAsync("panel"));

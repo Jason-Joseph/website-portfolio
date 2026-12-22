@@ -33,11 +33,23 @@ export function renderExperience(c: Content): string {
   return `<section class="sec" id="experience">${sectionLabel("experience")}<h2>Experience</h2><div class="jobs">${cards}</div></section>`;
 }
 
+/** Line icons (24px grid, drawn in currentColor) for each skill category; unknown categories fall back to a dot grid. */
+const SKILL_ICONS: Record<string, string> = {
+  "Querying & Programming": '<path d="M4 17l6-5-6-5"/><path d="M12 19h8"/>',
+  "BI & Visualisation": '<path d="M3 3v18h18"/><path d="M8 17v-6"/><path d="M13 17V7"/><path d="M18 17v-4"/>',
+  "Excel & Office": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/>',
+  Analytics: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  Languages: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+};
+const FALLBACK_ICON = '<circle cx="7" cy="7" r="1.5"/><circle cx="17" cy="7" r="1.5"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/>';
+const svg = (paths: string, cls = ""): string =>
+  `<svg${cls ? ` class="${cls}"` : ""} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+
 export function renderSkills(c: Content): string {
   const cards = c.skills
     .map(
       (s, i) =>
-        `<article class="skill-card"><span class="n">${String(i + 1).padStart(2, "0")}</span><h3>${esc(s.category)}</h3><ul class="tags">${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></article>`,
+        `<article class="skill-card">${svg(SKILL_ICONS[s.category] ?? FALLBACK_ICON, "mark-bg")}<div class="skill-head"><span class="ico" aria-hidden="true">${svg(SKILL_ICONS[s.category] ?? FALLBACK_ICON)}</span><span class="n">${String(i + 1).padStart(2, "0")}</span></div><h3>${esc(s.category)}</h3><ul class="tags">${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></article>`,
     )
     .join("");
   return `<section class="sec" id="skills">${sectionLabel("skills")}<h2>Skills</h2><div class="skill-track"><div class="skill-row" id="skill-row">${cards}</div></div></section>`;

@@ -35,3 +35,9 @@ test("drift progress runs while the row itself is on screen: 0 as it rises in, 1
   expect(rowProgress(900, 900)).toBe(0);
   expect(rowProgress(-200, 900)).toBe(1);
 });
+
+test("every skill card carries its category icon, decorative only", () => {
+  const h = renderSkills(content);
+  expect(h.match(/<span class="ico" aria-hidden="true"><svg/g)).toHaveLength(5);
+  expect(h.match(/<svg class="mark-bg" aria-hidden="true"/g)).toHaveLength(5);
+});

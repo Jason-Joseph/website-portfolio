@@ -76,3 +76,30 @@ test("word answers get the smaller text style, figures do not", () => {
   type("SELECT impact FROM kpay");
   expect(q("#rows")!.classList.contains("text")).toBe(false);
 });
+
+const moving = { isReduced: () => false, onChange: () => {} };
+
+test("with motion, a tab click types its query out before the rows appear", async () => {
+  const seen: string[] = [];
+  const sleep = async () => {
+    seen.push((q("#q") as HTMLInputElement).value);
+  };
+  const done = initConsole(mountHero(), content, fakePanel(), { motion: moving, sleep });
+  (q('#tabs [data-tab="bca"]') as HTMLButtonElement).click();
+  await done.idle();
+  expect(seen.slice(0, 3)).toEqual(["", "S", "SE"]);
+  expect((q("#q") as HTMLInputElement).value).toBe("SELECT impact FROM bca;");
+  expect(q("#rows")!.textContent).toContain("200,000");
+});
+
+test("typing into the query cancels a tab's typewriter", async () => {
+  let n = 0;
+  const sleep = async () => {
+    if (++n === 4) type("SELECT tools FROM kpay");
+  };
+  const done = initConsole(mountHero(), content, fakePanel(), { motion: moving, sleep });
+  (q('#tabs [data-tab="education"]') as HTMLButtonElement).click();
+  await done.idle();
+  expect((q("#q") as HTMLInputElement).value).toBe("SELECT tools FROM kpay");
+  expect(q("#rows")!.textContent).toContain("Zapier");
+});
