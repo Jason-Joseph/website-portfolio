@@ -26,7 +26,7 @@ export function renderSignal(c: Content): string {
       <div class="axis"><span>${s.axisMax} min</span><span>0</span></div>
       <div class="bars">${bars}</div>
     </figure>
-    <table class="sr-only"><caption>Average total flight delay by day of week, from ${s.totalFlights.toLocaleString("en-US")} US domestic flights, 2002 to 2003</caption><tbody>${rows}</tbody></table>
+    <div class="sr-only"><table><caption>Average total flight delay by day of week, from ${s.totalFlights.toLocaleString("en-US")} US domestic flights, 2002 to 2003</caption><tbody>${rows}</tbody></table></div>
   </div>
 </section>`;
 }

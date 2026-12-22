@@ -57,7 +57,8 @@
 .bar-col.best i { background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12)); }
 .bar-col .v { position: absolute; bottom: calc(var(--h) + 8px); font: 400 11px/1 var(--mono); color: var(--soft); }
 .bar-col b { position: absolute; bottom: -24px; font: 400 11px/1 var(--mono); color: var(--mute); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* A wrapper, not the table itself: tables ignore width and would widen the page. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- work ---------- */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
