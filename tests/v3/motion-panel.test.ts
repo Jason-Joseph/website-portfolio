@@ -1,7 +1,7 @@
 import content from "../../src/content";
 import { renderHero } from "../../src/v3/render/hero";
 import { createMotion, type Motion } from "../../src/v3/motion";
-import { createPanel } from "../../src/v3/panel";
+import { createPanel, type Panel } from "../../src/v3/panel";
 
 const q = (s: string) => document.querySelector(s);
 const qa = (s: string) => document.querySelectorAll(s);
@@ -24,7 +24,7 @@ test("starting reduced shows the first query complete and never sleeps", async (
   const motion = fakeMotion(true);
   const sleep = vi.fn(async () => {});
   await createPanel(mountHero(), content.queryPanel, { motion, sleep }).start();
-  expect(q("#typed")!.textContent).toBe("SELECT impact FROM kpay;");
+  expect((q("#q") as HTMLInputElement).value).toBe("SELECT impact FROM kpay;");
   expect(qa("#rows .row")).toHaveLength(3);
   expect(sleep).not.toHaveBeenCalled();
 });
@@ -36,17 +36,17 @@ test("switching to reduced mid-typing completes the current query and stops", as
     if (++n === 5) motion.set(true);
   };
   await createPanel(mountHero(), content.queryPanel, { motion, sleep }).start();
-  expect(q("#typed")!.textContent).toBe(content.queryPanel[0].sql);
+  expect((q("#q") as HTMLInputElement).value).toBe(content.queryPanel[0].sql);
   expect(qa("#rows .row")).toHaveLength(3);
 });
 
 test("the cycle advances to the bca query", async () => {
   const motion = fakeMotion(false);
   const sleep = async () => {
-    if (q("#tabs span.on")!.textContent === "bca") motion.set(true);
+    if (q("#tabs .on")!.textContent === "bca") motion.set(true);
   };
   await createPanel(mountHero(), content.queryPanel, { motion, sleep }).start();
-  expect(q("#typed")!.textContent).toBe("SELECT impact FROM bca;");
+  expect((q("#q") as HTMLInputElement).value).toBe("SELECT impact FROM bca;");
   expect(q("#rows")!.textContent).toContain("200,000");
 });
 
@@ -64,4 +64,26 @@ test("motion follows the OS setting as it changes", () => {
   expect(m.isReduced()).toBe(false);
   expect(document.documentElement.classList.contains("reduced")).toBe(false);
   expect(seen).toEqual([false]);
+});
+
+test("stop() halts the cycle where it is without filling", async () => {
+  const motion = fakeMotion(false);
+  let n = 0;
+  let p: Panel | undefined;
+  const sleep = async () => {
+    if (++n === 3) p?.stop();
+  };
+  p = createPanel(mountHero(), content.queryPanel, { motion, sleep });
+  await p.start();
+  expect((q("#q") as HTMLInputElement).value).toBe("S");
+});
+
+test("after stop(), a later start() does nothing", async () => {
+  const sleep = vi.fn(async () => {});
+  const p = createPanel(mountHero(), content.queryPanel, { motion: fakeMotion(false), sleep });
+  p.stop();
+  (q("#q") as HTMLInputElement).value = "SELECT tools FROM bca";
+  await p.start();
+  expect((q("#q") as HTMLInputElement).value).toBe("SELECT tools FROM bca");
+  expect(sleep).not.toHaveBeenCalled();
 });

@@ -14,35 +14,41 @@ interface PanelOptions {
 
 export interface Panel {
   start(): Promise<void>;
+  /** Stop for good, leaving the panel exactly as it is: the visitor owns it from now on. */
+  stop(): void;
 }
+
+/** Why a cycle ended early: reduced motion fills the query complete, a stop leaves it alone. */
+type Interrupt = "reduced" | "stopped" | null;
 
 const realSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * The career.sql console: types each query, then lists its rows, forever.
- * The moment motion is reduced it shows the current query complete and stops.
+ * The career.sql console's auto-play: types each query into the input, then lists its rows, forever.
+ * Reduced motion shows the current query complete and stops; stop() halts without touching anything.
  */
 export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: PanelOptions): Panel {
-  const typed = root.querySelector<HTMLElement>("#typed");
+  const input = root.querySelector<HTMLInputElement>("#q");
   const meta = root.querySelector<HTMLElement>("#meta");
   const rows = root.querySelector<HTMLElement>("#rows");
-  const tabs = Array.from(root.querySelectorAll<HTMLElement>("#tabs span"));
+  const tabs = Array.from(root.querySelectorAll<HTMLElement>("#tabs [data-tab]"));
   const sleep = opts.sleep ?? realSleep;
   let running = false;
+  let stopped = false;
 
-  if (!typed || !meta || !rows || queries.length === 0) return { start: async () => {} };
+  if (!input || !meta || !rows || queries.length === 0) return { start: async () => {}, stop: () => {} };
 
   const metaText = (q: PanelQuery): string => `${q.rows.length} rows · ${q.meta}`;
   const setTab = (i: number): void => tabs.forEach((t, k) => t.classList.toggle("on", k === i));
   const fill = (q: PanelQuery): void => {
-    typed.textContent = q.sql;
+    input.value = q.sql;
     meta.textContent = metaText(q);
     rows.innerHTML = renderRows(q);
   };
-  /** Sleep, then report whether motion was reduced meanwhile. */
-  const interrupted = async (ms: number): Promise<boolean> => {
+  const check = (): Interrupt => (stopped ? "stopped" : opts.motion.isReduced() ? "reduced" : null);
+  const pause = async (ms: number): Promise<Interrupt> => {
     await sleep(ms);
-    return opts.motion.isReduced();
+    return check();
   };
   const appendRow = (q: PanelQuery, r: number): void => {
     rows.insertAdjacentHTML("beforeend", renderRows({ ...q, rows: [q.rows[r]] }).replace('class="row on"', 'class="row"'));
@@ -51,32 +57,38 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
     el.classList.add("on");
   };
 
-  /** Type and list one query; false once motion is reduced (the query is then shown complete). */
-  const play = async (q: PanelQuery): Promise<boolean> => {
-    typed.textContent = "";
+  /** Type and list one query; returns what interrupted it, or null to go on to the next. */
+  const play = async (q: PanelQuery): Promise<Interrupt> => {
+    input.value = "";
     meta.textContent = "";
     rows.innerHTML = "";
     for (let k = 1; k <= q.sql.length; k++) {
-      if (await interrupted(TYPE_MS)) return false;
-      typed.textContent = q.sql.slice(0, k);
+      const why = await pause(TYPE_MS);
+      if (why) return why;
+      input.value = q.sql.slice(0, k);
     }
     meta.textContent = metaText(q);
     for (let r = 0; r < q.rows.length; r++) {
-      if (await interrupted(ROW_STAGGER_MS)) return false;
+      const why = await pause(ROW_STAGGER_MS);
+      if (why) return why;
       appendRow(q, r);
     }
-    return !(await interrupted(HOLD_MS));
+    return pause(HOLD_MS);
   };
 
   async function loop(): Promise<void> {
-    if (opts.motion.isReduced() || (await interrupted(START_DELAY_MS))) {
+    const early = check() ?? (await pause(START_DELAY_MS));
+    if (early === "stopped") return;
+    if (early === "reduced") {
       setTab(0);
       fill(queries[0]);
       return;
     }
     for (let i = 0; ; i = (i + 1) % queries.length) {
       setTab(i);
-      if (!(await play(queries[i]))) {
+      const why = await play(queries[i]);
+      if (why === "stopped") return;
+      if (why === "reduced") {
         fill(queries[i]);
         return;
       }
@@ -85,13 +97,16 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
 
   return {
     async start() {
-      if (running) return;
+      if (running || stopped) return;
       running = true;
       try {
         await loop();
       } finally {
         running = false;
       }
+    },
+    stop() {
+      stopped = true;
     },
   };
 }

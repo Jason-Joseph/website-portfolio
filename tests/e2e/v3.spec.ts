@@ -5,7 +5,7 @@ test("v3 renders fully without JavaScript", async ({ browser }) => {
   await page.goto("/v3/");
   for (const id of ["experience", "signal", "work", "skills", "education", "contact"])
     await expect(page.locator(`#${id}`)).toBeAttached();
-  await expect(page.locator("#typed")).toHaveText("SELECT impact FROM kpay;");
+  await expect(page.locator("#q")).toHaveValue("SELECT impact FROM kpay;");
 });
 
 test("no horizontal overflow at 390px", async ({ page }) => {

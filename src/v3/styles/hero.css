@@ -39,7 +39,20 @@ h1 .w {
 .bar span { margin-left: auto; margin-right: auto; font: 400 12px/1 var(--mono); color: var(--mute); }
 .query { display: flex; align-items: center; gap: 12px; padding: 22px 26px; border-bottom: 1px solid var(--hair); font: 400 17px/1.3 var(--mono); }
 .query .prompt { color: rgb(var(--glow)); }
-.caret { display: inline-block; width: 9px; height: 20px; background: var(--ink); margin-left: -10px; animation: blink 1s steps(1) infinite; }
+/* The query line is a real input, styled to read as the typed line it replaced. */
+.q { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); caret-color: var(--ink); font: inherit; letter-spacing: inherit; }
+.query:focus-within { box-shadow: inset 0 -1px 0 rgba(var(--glow), 0.45); }
+.hint { margin: 0; padding: 10px 26px 0; font: 400 11px/1 var(--mono); color: var(--mute); }
+.hint::before { content: "✎ "; color: rgb(var(--glow)); }
+/* The block caret follows the text only where the input can shrink to its content. */
+.caret { display: none; }
+@supports (field-sizing: content) {
+  .q { field-sizing: content; flex: 0 1 auto; max-width: 100%; }
+  .caret { display: inline-block; }
+  .query:focus-within .caret { display: none; }
+}
+.caret { width: 9px; height: 20px; background: var(--ink); margin-left: -10px; animation: blink 1s steps(1) infinite; }
+
 @keyframes blink { 50% { opacity: 0; } }
 .query .meta { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
 .rows { padding: 10px 12px 16px; min-height: 236px; }
@@ -49,9 +62,15 @@ h1 .w {
 .row .num { font: 400 40px/1 var(--serif); letter-spacing: -0.01em; }
 .row .lbl { color: var(--soft); font-size: 15px; }
 .row .src { font: 400 11px/1 var(--mono); color: var(--mute); }
+/* Word answers (roles, tools, degrees) sit smaller than figures so long ones stay on a line or two. */
+.rows.text .num { font-size: 22px; line-height: 1.2; }
+.row.miss { display: block; color: var(--mute); }
+.row.miss .lbl { font: 400 13px/1.5 var(--mono); color: var(--mute); }
 .tabs { display: flex; gap: 6px; padding: 12px 18px; border-top: 1px solid var(--hair); font: 400 11px/1 var(--mono); color: var(--mute); }
-.tabs span { padding: 6px 10px; border-radius: 6px; }
-.tabs span.on { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+.tabs button { padding: 6px 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; transition: color 0.2s, background 0.2s; }
+.tabs button:hover { color: var(--soft); background: rgba(255, 255, 255, 0.03); }
+.tabs button:focus-visible { outline: 1px solid rgba(var(--glow), 0.6); outline-offset: 1px; }
+.tabs button.on { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
 
 @media (max-width: 720px) {
   .hero { padding-top: 130px; }
@@ -59,4 +78,5 @@ h1 .w {
   .row { grid-template-columns: 1fr; gap: 4px; }
   .query { font-size: 14px; }
   .query .meta { display: none; }
+  .q { font-size: 16px; } /* under 16px, iOS zooms the page on focus */
 }
