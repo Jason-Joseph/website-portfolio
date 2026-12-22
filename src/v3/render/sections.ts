@@ -8,9 +8,13 @@ export function sectionLabel(text: string): string {
   return `<p class="label">// ${esc(text)}</p>`;
 }
 
-/** Escape a highlight and set its first figure large. */
+/** Set a highlight's first figure large. Matches the raw text, then escapes each part,
+ *  so the regex can never land inside an entity such as &#39;. */
 function withFigure(text: string): string {
-  return esc(text).replace(FIGURE, (m) => `<b class="fig">${m}</b>`);
+  const m = FIGURE.exec(text);
+  if (!m) return esc(text);
+  const end = m.index + m[0].length;
+  return `${esc(text.slice(0, m.index))}<b class="fig">${esc(m[0])}</b>${esc(text.slice(end))}`;
 }
 
 export function renderExperience(c: Content): string {

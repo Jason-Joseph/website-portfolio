@@ -36,3 +36,14 @@ test("no page errors and no Google Fonts on /v3/", async ({ page }) => {
   expect(errors).toEqual([]);
   expect(hosts.some((h) => h.includes("fonts.googleapis.com") || h.includes("fonts.gstatic.com"))).toBe(false);
 });
+
+test("OS reduced motion without JavaScript shows the hero still and visible", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/v3/");
+  const opacity = await page.evaluate(() =>
+    [".hero .w", ".sub", ".ctas", ".stage"].map((s) => getComputedStyle(document.querySelector(s)!).opacity),
+  );
+  expect(opacity).toEqual(["1", "1", "1", "1"]);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});

@@ -22,3 +22,7 @@ test("first query is already in the HTML", () => {
 });
 
 test("no portrait", () => expect(h).not.toMatch(/<img/));
+
+test("the cycling rows are not a live region, so screen readers are not interrupted", () => {
+  expect(renderHero(content)).not.toContain("aria-live");
+});

@@ -10,6 +10,8 @@ export function createMotion(win: Window, button: HTMLButtonElement | null): Mot
   let reduced = typeof win.matchMedia === "function" ? win.matchMedia(QUERY).matches : false;
   let listeners: ReadonlyArray<(r: boolean) => void> = [];
 
+  // JS now owns the switch: the CSS-only OS fallback in base.css stands down.
+  win.document.documentElement.classList.add("js-motion");
   const apply = (): void => {
     win.document.documentElement.classList.toggle("reduced", reduced);
     button?.setAttribute("aria-pressed", String(reduced));

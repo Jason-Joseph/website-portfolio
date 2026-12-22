@@ -24,3 +24,10 @@ test("contact heading and links, no phone", () => {
 });
 
 test("skills renders all five categories", () => expect(renderSkills(content).match(/<h3/g)!.length).toBe(5));
+
+test("an apostrophe before the first figure stays a single escaped entity", () => {
+  const job = { ...content.experience[0], highlights: ["Led KPay's review of 10,000+ merchants."] };
+  const h = renderExperience({ ...content, experience: [job] });
+  expect(h).toContain('Led KPay&#39;s review of <b class="fig">10,000+</b> merchants.');
+  expect(h).not.toContain("&#<b");
+});

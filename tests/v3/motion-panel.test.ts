@@ -59,4 +59,5 @@ test("the toggle flips aria-pressed and html.reduced", () => {
   expect(m.isReduced()).toBe(true);
   expect(btn.getAttribute("aria-pressed")).toBe("true");
   expect(document.documentElement.classList.contains("reduced")).toBe(true);
+  expect(document.documentElement.classList.contains("js-motion")).toBe(true);
 });

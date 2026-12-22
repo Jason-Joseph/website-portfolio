@@ -50,7 +50,7 @@ export function renderHero(c: Content): string {
       <div class="sheen" aria-hidden="true"></div>
       <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>career.sql</span></div>
       <div class="query"><span class="prompt" aria-hidden="true">›</span><span id="typed">${esc(first.sql)}</span><span class="caret" aria-hidden="true"></span><span class="meta" id="meta">${esc(`${first.rows.length} rows · ${first.meta}`)}</span></div>
-      <div class="rows" id="rows" aria-live="polite">${renderRows(first)}</div>
+      <div class="rows" id="rows">${renderRows(first)}</div>
       <div class="tabs" id="tabs">${tabs}</div>
     </div>
   </div>

@@ -55,3 +55,8 @@ nav.scrolled { background: rgba(8, 9, 11, 0.72); backdrop-filter: blur(14px) sat
 /* ---------- reduced motion (html.reduced, set by motion.ts) ---------- */
 html.reduced *, html.reduced *::before, html.reduced *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html.reduced .hero .w, html.reduced .sub, html.reduced .ctas, html.reduced .stage { opacity: 1; filter: none; transform: none; }
+/* Before or without JS, honour the OS setting directly; motion.ts adds .js-motion and takes over. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.js-motion) *, html:not(.js-motion) *::before, html:not(.js-motion) *::after { animation: none !important; transition: none !important; }
+  html:not(.js-motion) .hero .w, html:not(.js-motion) .sub, html:not(.js-motion) .ctas, html:not(.js-motion) .stage { opacity: 1; filter: none; transform: none; }
+}
