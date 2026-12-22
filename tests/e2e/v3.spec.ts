@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("v3 renders fully without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/v3/");
-  for (const id of ["experience", "signal", "work", "skills", "education", "contact"])
+  for (const id of ["profile", "experience", "signal", "work", "skills", "education", "contact"])
     await expect(page.locator(`#${id}`)).toBeAttached();
   await expect(page.locator("#q")).toHaveValue("SELECT impact FROM kpay;");
 });
@@ -163,3 +163,24 @@ test("animations run even when the OS asks for reduced motion (Windows animation
   await page.evaluate(() => window.scrollBy(0, 500));
   await expect.poll(() => page.locator("#skill-row").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeLessThan(-20);
 });
+
+test("the nav's Profile link brings the photo and intro into view", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/v3/");
+  await page.locator('.links a[href="#profile"]').click();
+  await expect(page.locator(".profile-lead")).toBeInViewport();
+  const img = page.locator("#profile img");
+  await expect(img).toBeInViewport();
+  await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(480);
+});
+
+for (const width of [721, 768, 1024])
+  test(`the nav fits on one line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/v3/");
+    const over = await page.evaluate(() => {
+      const [mark, links, btn] = [".mark", ".links", "nav .btn"].map((s) => document.querySelector(s)!.getBoundingClientRect());
+      return { overlap: mark.right > links.left || links.right > btn.left, wide: btn.right > innerWidth, tall: mark.height > 40 || links.height > 50 };
+    });
+    expect(over).toEqual({ overlap: false, wide: false, tall: false });
+  });

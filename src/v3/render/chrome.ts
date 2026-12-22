@@ -1,6 +1,7 @@
 import { esc, type Content } from "./esc";
 
 const NAV_LINKS: ReadonlyArray<[label: string, href: string]> = [
+  ["Profile", "#profile"],
   ["Experience", "#experience"],
   ["Work", "#work"],
   ["Skills", "#skills"],

@@ -152,6 +152,14 @@ export const content = {
       "I'm a data analyst with a First Class BSc in Data Science and Business Analytics from the University of London, under LSE academic direction, and a Master of Communication (Data and Communication) from NUS. " +
       "I've spent two years in fintech and banking, analysing data on 10,000+ merchants and 200,000 high-net-worth customers, and building the KPI dashboards and alerts that inform pricing, product, and partnership decisions. " +
       "Day to day, that means SQL, Python, and BI tools. I work in English and Bahasa Indonesia.",
+    // v3 Profile: the first two sentences of `body`, verbatim; the rest of it becomes the facts.
+    // tests/v3/profile.test.ts fails if either paragraph drifts from `body`.
+    paragraphsV3: [
+      "I'm a data analyst with a First Class BSc in Data Science and Business Analytics from the University of London, under LSE academic direction, and a Master of Communication (Data and Communication) from NUS.",
+      "I've spent two years in fintech and banking, analysing data on 10,000+ merchants and 200,000 high-net-worth customers, and building the KPI dashboards and alerts that inform pricing, product, and partnership decisions.",
+    ],
+    toolsV3: "SQL, Python, and BI tools",
+    languagesV3: "English and Bahasa Indonesia",
   },
 
   stats: [

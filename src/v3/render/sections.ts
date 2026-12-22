@@ -17,6 +17,25 @@ function withFigure(text: string): string {
   return `${esc(text.slice(0, m.index))}<b class="fig">${esc(m[0])}</b>${esc(text.slice(end))}`;
 }
 
+/** Who Jason is, straight after the hero. The photo lives here because the hero stays type-only. */
+export function renderProfile(c: Content): string {
+  const { about, profile, contact } = c;
+  const facts: ReadonlyArray<[string, string]> = [
+    ["based in", contact.location],
+    ["works in", profile.domain],
+    ["day to day", about.toolsV3],
+    ["speaks", about.languagesV3],
+  ];
+  return `<section class="sec" id="profile">${sectionLabel("profile")}<h2>Profile</h2><div class="profile">
+    <div class="portrait"><img src="${esc(profile.photoPath)}" alt="${esc(`Portrait of ${profile.name}`)}" width="480" height="480" loading="lazy" decoding="async" /></div>
+    <div>
+      <p class="profile-lead">${esc(about.lead)}</p>
+      ${about.paragraphsV3.map((p) => `<p class="profile-body">${esc(p)}</p>`).join("")}
+      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    </div>
+  </div></section>`;
+}
+
 export function renderExperience(c: Content): string {
   const cards = c.experience
     .map(
