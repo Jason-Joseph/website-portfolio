@@ -14,8 +14,10 @@ import "./styles/sections.css";
 import content from "../content";
 import { createMotion } from "./motion";
 import { createPanel } from "./panel";
+import { initEffects } from "./effects";
 
 const motion = createMotion(window, document.querySelector<HTMLButtonElement>("#motion"));
+initEffects(motion);
 const hero = document.querySelector<HTMLElement>(".hero");
 if (hero) {
   const panel = createPanel(hero, content.queryPanel, { motion });
