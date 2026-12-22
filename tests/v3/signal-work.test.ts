@@ -25,6 +25,8 @@ test("portfolio card uses v3 copy and never the v2 cover", () => {
   const v = cardView(p);
   expect(v.description).toBe(p.descriptionV3);
   expect(v.tags).toEqual(["Claude Code", "TypeScript", "Vite"]);
-  expect(v.image).toBeUndefined();
-  expect(renderWork(content)).not.toContain("portfolio-cover");
+  expect(v.image).toBe("/projects/portfolio-v3-cover.jpg");
+  const html = renderWork(content);
+  expect(html).toContain("/thumbs/portfolio-v3-cover.webp");
+  expect(html).not.toContain("portfolio-cover.webp");
 });

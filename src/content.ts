@@ -339,6 +339,7 @@ export const content = {
       descriptionV3:
         "The site you're on: a dark, type-led page whose centrepiece is a SQL console that types queries against this career and answers with the figures from the CV. Built in TypeScript on Vite and shipped end-to-end with Claude Code.",
       tagsV3: ["Claude Code", "TypeScript", "Vite"],
+      imageV3: "/projects/portfolio-v3-cover.jpg",
     },
     {
       index: "05",
