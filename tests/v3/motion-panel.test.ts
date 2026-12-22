@@ -1,6 +1,5 @@
 import content from "../../src/content";
 import { renderHero } from "../../src/v3/render/hero";
-import { renderFooter } from "../../src/v3/render/chrome";
 import { createMotion, type Motion } from "../../src/v3/motion";
 import { createPanel } from "../../src/v3/panel";
 
@@ -51,13 +50,18 @@ test("the cycle advances to the bca query", async () => {
   expect(q("#rows")!.textContent).toContain("200,000");
 });
 
-test("the toggle flips aria-pressed and html.reduced", () => {
-  document.body.innerHTML = renderFooter(content);
-  const btn = q("#motion") as HTMLButtonElement;
-  const m = createMotion(window, btn);
-  btn.click();
+test("motion follows the OS setting as it changes", () => {
+  let fire: (e: { matches: boolean }) => void = () => {};
+  const mql = { matches: true, addEventListener: (_: string, fn: typeof fire) => (fire = fn) };
+  const win = { matchMedia: () => mql, document } as unknown as Window;
+  const m = createMotion(win);
+  const seen: boolean[] = [];
+  m.onChange((r) => seen.push(r));
   expect(m.isReduced()).toBe(true);
-  expect(btn.getAttribute("aria-pressed")).toBe("true");
   expect(document.documentElement.classList.contains("reduced")).toBe(true);
   expect(document.documentElement.classList.contains("js-motion")).toBe(true);
+  fire({ matches: false });
+  expect(m.isReduced()).toBe(false);
+  expect(document.documentElement.classList.contains("reduced")).toBe(false);
+  expect(seen).toEqual([false]);
 });

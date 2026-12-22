@@ -8,13 +8,15 @@ test("esc escapes once", () =>
 
 test("nav links point at section ids", () => {
   const h = renderNav(content);
-  for (const id of ["#experience", "#work", "#signal", "#skills"]) expect(h).toContain(`href="${id}"`);
+  for (const id of ["#experience", "#work", "#skills", "#education"]) expect(h).toContain(`href="${id}"`);
   expect(h).toContain(`href="mailto:${content.contact.email}"`);
+  expect(h).toContain('d="M59 30V110C59 132 45 142 31 138"');
+  expect(h).not.toContain('href="#signal"');
 });
 
-test("page has the reduce motion toggle and no phone or availability", () => {
+test("page has no motion toggle and no phone or availability", () => {
   const h = renderPage(content);
-  expect(h).toContain('id="motion"');
+  expect(h).not.toContain('id="motion"');
   expect(h).not.toContain(content.contact.phone);
   expect(h).not.toContain(content.contact.availability);
 });

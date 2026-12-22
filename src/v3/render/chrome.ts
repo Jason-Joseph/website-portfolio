@@ -3,14 +3,20 @@ import { esc, type Content } from "./esc";
 const NAV_LINKS: ReadonlyArray<[label: string, href: string]> = [
   ["Experience", "#experience"],
   ["Work", "#work"],
-  ["The Signal", "#signal"],
   ["Skills", "#skills"],
+  ["Education", "#education"],
 ];
+
+/** The JJT mark: a crossbar over three stems, two of them hooked back to back. */
+const MARK = `<svg viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-linecap="butt" aria-hidden="true" focusable="false">
+<path d="M18 30H142" stroke-width="5"/><path d="M80 30V134" stroke-width="13"/>
+<path d="M59 30V110C59 132 45 142 31 138" stroke-width="13"/><path d="M101 30V110C101 132 115 142 129 138" stroke-width="13"/>
+</svg>`;
 
 export function renderNav(c: Content): string {
   const links = NAV_LINKS.map(([label, href]) => `<a href="${href}">${esc(label)}</a>`).join("");
   return `<nav>
-  <a class="mark" href="#top"><i aria-hidden="true"></i>${esc(c.profile.name)}</a>
+  <a class="mark" href="#top">${MARK}${esc(c.profile.name)}</a>
   <div class="links">${links}</div>
   <a class="btn btn-solid btn-sm magnetic" href="mailto:${esc(c.contact.email)}">Email me</a>
 </nav>`;
@@ -19,6 +25,5 @@ export function renderNav(c: Content): string {
 export function renderFooter(c: Content): string {
   return `<footer class="foot">
   <span>© ${esc(c.profile.name)}</span>
-  <button type="button" id="motion" aria-pressed="false">Reduce motion</button>
 </footer>`;
 }

@@ -16,13 +16,13 @@ import { createMotion } from "./motion";
 import { createPanel } from "./panel";
 import { initEffects } from "./effects";
 
-const motion = createMotion(window, document.querySelector<HTMLButtonElement>("#motion"));
+const motion = createMotion(window);
 initEffects(motion);
 const hero = document.querySelector<HTMLElement>(".hero");
 if (hero) {
   const panel = createPanel(hero, content.queryPanel, { motion });
   void panel.start();
-  // Turning motion back on resumes the cycle; start() ignores a call while one is running.
+  // The OS setting turning motion back on resumes the cycle; start() ignores a call while one is running.
   motion.onChange((reduced) => {
     if (!reduced) void panel.start();
   });

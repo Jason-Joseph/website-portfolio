@@ -14,10 +14,12 @@ test("no horizontal overflow at 390px", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test("reduce motion button sets html.reduced", async ({ page }) => {
+test("the JJT icons resolve and are linked from /v3/", async ({ page, request }) => {
+  for (const path of ["/jjt-icon.svg", "/jjt-touch-icon.png"]) expect((await request.get(path)).status()).toBe(200);
   await page.goto("/v3/");
-  await page.click("#motion");
-  await expect(page.locator("html")).toHaveClass(/reduced/);
+  await expect(page.locator('link[rel="icon"][href="/jjt-icon.svg"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="apple-touch-icon"][href="/jjt-touch-icon.png"]')).toHaveCount(1);
+  await expect(page.locator("#motion")).toHaveCount(0);
 });
 
 test("v2 is untouched at /", async ({ page }) => {
