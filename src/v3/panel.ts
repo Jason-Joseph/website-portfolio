@@ -52,7 +52,7 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
   };
 
   /** Type and list one query; false once motion is reduced (the query is then shown complete). */
-  async function play(q: PanelQuery): Promise<boolean> {
+  const play = async (q: PanelQuery): Promise<boolean> => {
     typed.textContent = "";
     meta.textContent = "";
     rows.innerHTML = "";
@@ -66,7 +66,7 @@ export function createPanel(root: HTMLElement, queries: PanelQuery[], opts: Pane
       appendRow(q, r);
     }
     return !(await interrupted(HOLD_MS));
-  }
+  };
 
   async function loop(): Promise<void> {
     if (opts.motion.isReduced() || (await interrupted(START_DELAY_MS))) {
