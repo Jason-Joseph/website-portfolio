@@ -22,9 +22,18 @@ test("the JJT icons resolve and are linked from /v3/", async ({ page, request })
   await expect(page.locator("#motion")).toHaveCount(0);
 });
 
-test("v2 is untouched at /", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveTitle("Jason Joseph Tjiadi — Data Analyst");
+test("v3 is the site at /, and still answers at /v3/", async ({ page }) => {
+  for (const path of ["/", "/v3/"]) {
+    await page.goto(path);
+    await expect(page).toHaveTitle("Jason Joseph Tjiadi — Data Analyst");
+    const html = await page.content();
+    expect(html).toContain("career.sql");
+    expect(html).not.toContain("Brick City");
+  }
+});
+
+test("v2 stays reachable at /v2/", async ({ page }) => {
+  await page.goto("/v2/");
   expect(await page.content()).toContain("Brick City");
 });
 

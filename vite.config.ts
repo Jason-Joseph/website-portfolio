@@ -1,3 +1,4 @@
+import { copyFileSync, existsSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import content from './src/content'
@@ -31,9 +32,29 @@ const prefillV3 = {
   },
 }
 
+// v3 is the live site: its page is written to both / and /v3/ (old links
+// keep working) and v2 moves to /v2/. All asset paths are absolute, so the
+// HTML files can be renamed without touching their contents.
+const rootV3 = {
+  name: 'root-v3',
+  enforce: 'post' as const,
+  generateBundle(this: { emitFile: (f: object) => void }, _: unknown, bundle: Record<string, { fileName: string; source?: unknown }>) {
+    const v2 = bundle['index.html']
+    const v3 = bundle['v3/index.html']
+    if (!v2 || !v3) return
+    const v2Source = v2.source
+    delete bundle['index.html']
+    this.emitFile({ type: 'asset', fileName: 'v2/index.html', source: v2Source })
+  },
+  writeBundle(options: { dir?: string }) {
+    const dir = options.dir ?? 'dist'
+    if (existsSync(`${dir}/v3/index.html`)) copyFileSync(`${dir}/v3/index.html`, `${dir}/index.html`)
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), prefillHero, prefillV3],
+  plugins: [react(), prefillHero, prefillV3, rootV3],
   build: {
     // The three.js city is one lazy chunk loaded after the page is readable,
     // so its size does not block first paint.
