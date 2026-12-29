@@ -101,7 +101,8 @@ export interface FeatureV3 {
   title: string;
   film: string;
   poster: string;
-  stack: string;
+  /** Film length in whole seconds, shown on the play button. */
+  length: number;
   chapters: FeatureChapter[];
 }
 
@@ -399,7 +400,7 @@ export const content = {
       title: "Kaching",
       film: "/media/kaching-demo.mp4",
       poster: "/media/kaching-poster.webp",
-      stack: "Next.js · Supabase · Claude Code",
+      length: 59,
       chapters: [
         { t: 3, title: "Your month at a glance", note: "What you spent and what's left, the moment you open it." },
         { t: 13, title: "Pay in any currency" },

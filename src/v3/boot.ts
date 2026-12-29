@@ -1,21 +1,9 @@
-/** sessionStorage flag: the loading screen has played in this visit. Also read by the head script in v3/index.html. */
-export const BOOT_KEY = "jjt-boot";
 /** The tile shows for at least this long, so it reads as an intro and not a flicker. */
-export const BOOT_MIN_MS = 1200;
+export const BOOT_MIN_MS = 1000;
 /** And never longer than this, however slow the page. */
-export const BOOT_MAX_MS = 1600;
+export const BOOT_MAX_MS = 1500;
 /** Time for the tile to fly into the nav logo while the screen fades. */
 const LEAVE_MS = 700;
-
-interface Store {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
-
-/** Play only on the first page view of a visit, and never where storage is unavailable. */
-export function shouldBoot(store: Store | null): boolean {
-  return store ? store.getItem(BOOT_KEY) === null : false;
-}
 
 /** How much longer to wait once the page has loaded, `elapsed` ms after navigation began. */
 export function bootDelay(elapsed: number): number {
@@ -28,11 +16,6 @@ export function initBoot(): void {
   const boot = document.querySelector<HTMLElement>("#boot");
   const tile = boot?.querySelector<HTMLElement>(".boot-tile");
   if (!boot || !tile || !html.classList.contains("booting")) return;
-  try {
-    sessionStorage.setItem(BOOT_KEY, "1");
-  } catch {
-    /* storage blocked: it simply plays again next time */
-  }
   let done = false;
   const finish = (): void => {
     if (done) return;

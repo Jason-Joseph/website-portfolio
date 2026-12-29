@@ -12,17 +12,14 @@ img { max-width: 100%; display: block; }
   mask-image: radial-gradient(ellipse 60% 50% at 50% 0%, #000 30%, transparent 75%);
   opacity: 0.55;
 }
-.grid-lit {
-  position: fixed; inset: 0; pointer-events: none;
-  background-image: linear-gradient(rgba(var(--glow), 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--glow), 0.5) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(320px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%);
-}
-/* A soft light that follows the cursor over the whole page, under the content (effects.ts keeps --mx/--my). */
-.spot {
-  position: fixed; inset: 0; pointer-events: none;
-  background: radial-gradient(600px circle at var(--mx, -999px) var(--my, -999px), rgba(var(--glow), 0.075), transparent 60%);
-}
+/* The cursor light: fixed-size layers the GPU slides under the cursor (effects.ts), so moving the
+   mouse never repaints the page. The lit grid inside is shifted back so its lines match .grid. */
+.grid-lit { position: fixed; left: 0; top: 0; width: 640px; height: 640px; pointer-events: none; overflow: hidden; will-change: transform; transform: translate3d(-2000px, -2000px, 0);
+  -webkit-mask-image: radial-gradient(320px circle at 50% 50%, #000, transparent 70%); mask-image: radial-gradient(320px circle at 50% 50%, #000, transparent 70%); }
+.grid-lit i { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; will-change: transform;
+  background-image: linear-gradient(rgba(var(--glow), 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--glow), 0.5) 1px, transparent 1px); background-size: 64px 64px; }
+.spot { position: fixed; left: 0; top: 0; width: 1200px; height: 1200px; pointer-events: none; will-change: transform; transform: translate3d(-2000px, -2000px, 0);
+  background: radial-gradient(600px circle at 50% 50%, rgba(var(--glow), 0.075), transparent 60%); }
 /* The light is for the empty background: it goes out while the cursor is over content (effects.ts). */
 .grid-lit, .spot { transition: opacity 0.25s; }
 html.over-content .grid-lit, html.over-content .spot { opacity: 0; }

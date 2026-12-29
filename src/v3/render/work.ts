@@ -51,8 +51,8 @@ function card(p: ProjectItem): string {
 
 export function renderWork(c: Content): string {
   return `<section class="sec" id="work">${sectionLabel("selected work")}<h2>Selected work</h2>
-  ${renderFlight(c)}
   ${renderFeature(c)}
+  ${renderFlight(c)}
   <div class="cards">${pickWork(c.projects).map((p) => card(p)).join("")}</div>
 </section>`;
 }

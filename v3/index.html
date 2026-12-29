@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Jason Joseph Tjiadi — Data Analyst</title>
     <meta name="description" content="Jason Joseph Tjiadi — data analyst in Singapore (NUS, University of London · LSE). Two years of fintech and banking analytics: KPI dashboards and alerts that inform pricing, product, and partnership decisions." />
-    <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#08090b" />
     <link rel="icon" type="image/svg+xml" href="/jjt-icon.svg" />
     <link rel="apple-touch-icon" href="/jjt-touch-icon.png" />
-    <!-- First view of a visit shows the loading screen (boot.ts lifts it; this timer is the fallback if JS fails). -->
-    <script>try{if(sessionStorage.getItem("jjt-boot")===null){var d=document.documentElement;d.classList.add("booting");setTimeout(function(){d.classList.remove("booting")},2400)}}catch(e){}</script>
+    <!-- Every load opens on the loading screen (boot.ts lifts it; the timer is the fallback if JS fails). Automated browsers skip it. -->
+    <script>if(!navigator.webdriver){var d=document.documentElement;d.classList.add("booting");setTimeout(function(){d.classList.remove("booting")},2200)}</script>
   </head>
   <body>
     <!--v3:page-->

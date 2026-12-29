@@ -23,10 +23,10 @@ test("work lists four cards in content order; Kaching has its own feature block"
     "Unfold — A Conversation Card Game",
   ]));
 
-test("work opens on the flight block, then the Kaching film, then the cards two by two", () => {
+test("work opens on the Kaching film, then the flight block, then the cards two by two", () => {
   const h = renderWork(content);
-  expect(h.indexOf('id="signal"')).toBeLessThan(h.indexOf('id="feature"'));
-  expect(h.indexOf('id="feature"')).toBeLessThan(h.indexOf('class="card '));
+  expect(h.indexOf('id="feature"')).toBeLessThan(h.indexOf('id="signal"'));
+  expect(h.indexOf('id="signal"')).toBeLessThan(h.indexOf('class="card '));
   expect(h.match(/class="card /g)).toHaveLength(4);
   expect(h).not.toMatch(/span-2/);
   expect(h.match(/span-3/g)).toHaveLength(4);
@@ -72,4 +72,8 @@ test("the Kaching feature plays its film only on request, with chapters to jump 
   expect(h).toContain(`href="${kaching.link}"`);
   expect(h).toContain("Ask me for a demo");
   expect(h).not.toContain("Telegram Budget Tracker");
+  // the call to action sits with the story, beside a play button; the stack is not shown
+  expect(h).toMatch(/<p class="lede">[^<]*<\/p>\s*<div class="feature-ctas"><a class="btn btn-solid magnetic" href="[^"]+">Ask me for a demo<\/a><button type="button" class="btn btn-ghost" id="feature-play">/);
+  expect(h).toContain("Watch the film · 0:59");
+  expect(h).not.toMatch(/Supabase|class="stack"/);
 });

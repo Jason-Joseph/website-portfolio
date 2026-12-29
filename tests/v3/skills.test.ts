@@ -1,6 +1,6 @@
 import content from "../../src/content";
 import { renderSkills } from "../../src/v3/render/sections";
-import { pinTop, slideOffset, slideTravel, depthShift } from "../../src/v3/skills";
+import { pinTop, slideOffset, slideTravel, depthShift, exitFade } from "../../src/v3/skills";
 
 test("travel is the overflow plus padding, and nothing when the row already fits", () => {
   expect(slideTravel(1680, 1080)).toBe(648);
@@ -54,4 +54,11 @@ test("inner layers lag the cards by up to 24px, and the backdrop light drifts at
   expect(depthShift(-648, 648)).toBe(24);
   expect(depthShift(-324, 648)).toBe(12);
   expect(depthShift(-100, 0)).toBe(0);
+});
+
+test("the held section fades as it leaves, instead of cutting away", () => {
+  expect(exitFade(0, 900)).toBe(0); // still held
+  expect(exitFade(-50, 900)).toBe(0);
+  expect(exitFade(112.5, 900)).toBeCloseTo(0.5);
+  expect(exitFade(2000, 900)).toBe(1);
 });

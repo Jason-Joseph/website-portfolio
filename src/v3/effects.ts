@@ -14,6 +14,8 @@ const START_SCALE = 0.92;
 const FLATTEN_AT_VIEWPORTS = 0.6;
 const TILT_Y_RANGE = 6;
 const TILT_X_RANGE = -4;
+/** Below this gap (degrees) the panel counts as at rest and its loop sleeps. */
+const SETTLE_DEG = 0.01;
 const LERP = 0.08;
 const MAGNET_X = 0.25;
 const MAGNET_Y = 0.35;
@@ -73,16 +75,36 @@ function initNav(): void {
 
 /** Cursor-lit grid, panel tilt, magnetic buttons, frosted nav. */
 export function initEffects(): void {
-  const root = document.documentElement;
   const panel = document.querySelector<HTMLElement>("#panel");
   const target: Tilt = { x: 0, y: 0 };
   let tilt: Tilt = { x: 0, y: 0 };
 
+  const spot = document.querySelector<HTMLElement>(".spot");
+  const lit = document.querySelector<HTMLElement>(".grid-lit");
+  const litGrid = lit?.querySelector<HTMLElement>("i");
+  let px = 0;
+  let py = 0;
+  let lightQueued = false;
+  // Move the light as layers (transform only) once per frame, however fast the pointer events come.
+  const placeLight = (): void => {
+    lightQueued = false;
+    if (spot) spot.style.transform = `translate3d(${px - spot.offsetWidth / 2}px,${py - spot.offsetHeight / 2}px,0)`;
+    if (lit && litGrid) {
+      const x = px - lit.offsetWidth / 2;
+      const y = py - lit.offsetHeight / 2;
+      lit.style.transform = `translate3d(${x}px,${y}px,0)`;
+      litGrid.style.transform = `translate3d(${-x}px,${-y}px,0)`;
+    }
+  };
   window.addEventListener(
     "pointermove",
     (e) => {
-      root.style.setProperty("--mx", `${e.clientX}px`);
-      root.style.setProperty("--my", `${e.clientY}px`);
+      px = e.clientX;
+      py = e.clientY;
+      if (!lightQueued) {
+        lightQueued = true;
+        requestAnimationFrame(placeLight);
+      }
       target.y = (e.clientX / window.innerWidth - 0.5) * TILT_Y_RANGE;
       target.x = (e.clientY / window.innerHeight - 0.5) * TILT_X_RANGE;
     },
@@ -96,11 +118,15 @@ export function initEffects(): void {
   // The pose loop runs only while the panel is on screen, so the page idles once you scroll past it.
   let visible = typeof IntersectionObserver !== "function";
   let looping = false;
+  let lastY = -1;
   const frame = (): void => {
-    if (!visible) {
+    const settled = Math.abs(target.x - tilt.x) < SETTLE_DEG && Math.abs(target.y - tilt.y) < SETTLE_DEG && window.scrollY === lastY;
+    // Sleep when off screen or at rest; pointer moves and scrolling wake it.
+    if (!visible || settled) {
       looping = false;
       return;
     }
+    lastY = window.scrollY;
     tilt = { x: tilt.x + (target.x - tilt.x) * LERP, y: tilt.y + (target.y - tilt.y) * LERP };
     const pose = panelTransform(window.scrollY, window.innerHeight, tilt);
     panel.style.setProperty("--rx", `${pose.rx}deg`);
@@ -113,6 +139,8 @@ export function initEffects(): void {
     looping = true;
     requestAnimationFrame(frame);
   };
+  window.addEventListener("pointermove", run, { passive: true });
+  window.addEventListener("scroll", run, { passive: true });
   if (!visible) {
     new IntersectionObserver((entries) => {
       visible = entries.some((e) => e.isIntersecting);
@@ -120,4 +148,23 @@ export function initEffects(): void {
     }).observe(panel);
   }
   run();
+}
+
+/** Sections marked for an entrance get `.in` once a fifth of them is on screen (at once where the observer is missing). */
+export function initReveal(ids: string[] = ["education"]): void {
+  const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
+  if (typeof IntersectionObserver !== "function") {
+    els.forEach((el) => el.classList.add("in"));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      }),
+    { threshold: 0.2 },
+  );
+  els.forEach((el) => io.observe(el));
 }

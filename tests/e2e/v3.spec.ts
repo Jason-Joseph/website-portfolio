@@ -1,17 +1,14 @@
 import { test, expect } from "@playwright/test";
 
-// The loading screen plays once per visit; every test but the one about it starts as a returning view.
-test.beforeEach(async ({ page }, info) => {
-  if (!info.title.startsWith("the loading screen")) await page.addInitScript(() => sessionStorage.setItem("jjt-boot", "1"));
-});
-
-test("the loading screen shows the JJT tile, then lifts within 2 s and plays only once", async ({ page }) => {
-  await page.goto("/v3/");
-  await expect(page.locator("#boot")).toBeVisible();
-  await expect(page.locator("#boot .boot-tile svg")).toBeVisible();
-  await expect(page.locator("#boot")).toBeHidden({ timeout: 2500 });
-  await page.reload();
-  await expect(page.locator("#boot")).toBeHidden();
+// Automated browsers skip the loading screen (navigator.webdriver); the one test about it plays as a person would.
+test("the loading screen shows the JJT tile on every load, then lifts within 2 s", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+  for (const path of ["/v3/", "/v3/"]) {
+    await page.goto(path);
+    await expect(page.locator("#boot")).toBeVisible();
+    await expect(page.locator("#boot .boot-tile svg")).toBeVisible();
+    await expect(page.locator("#boot")).toBeHidden({ timeout: 2500 });
+  }
 });
 
 test("the Kaching film waits for a click, and a chapter jumps to its part", async ({ page }) => {
@@ -44,6 +41,14 @@ test("the JJT icons resolve and are linked from /v3/", async ({ page, request })
   await expect(page.locator('link[rel="icon"][href="/jjt-icon.svg"]')).toHaveCount(1);
   await expect(page.locator('link[rel="apple-touch-icon"][href="/jjt-touch-icon.png"]')).toHaveCount(1);
   await expect(page.locator("#motion")).toHaveCount(0);
+});
+
+test("the live page may be indexed, and preloads its headline font", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  const href = await page.locator('link[rel="preload"][as="font"]').getAttribute("href");
+  expect(href).toMatch(/schibsted-grotesk-latin-wght-normal.*\.woff2$/);
+  expect((await request.get(href!)).status()).toBe(200);
 });
 
 test("v3 is the site at /, and still answers at /v3/", async ({ page }) => {
@@ -137,7 +142,14 @@ test("moving the cursor lights the background where it is", async ({ page }) => 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/v3/");
   await page.mouse.move(300, 420);
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--mx"))).toBe("300px");
+  // the light is a fixed-size layer slid under the cursor (no full-screen repaint), centred on it
+  const centre = (sel: string) => page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; });
+  await expect.poll(() => centre(".spot")).toEqual([300, 420]);
+  await expect.poll(() => centre(".grid-lit")).toEqual([300, 420]);
+  // the lit grid lines up with the page grid wherever the light is
+  const lines = await page.evaluate(() => { const r = document.querySelector(".grid-lit i")!.getBoundingClientRect(); return [r.left % 64, r.top % 64]; });
+  expect(lines.map((v) => Math.abs(Math.round(v)) % 64)).toEqual([0, 0]);
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--mx"))).toBe("");
   const spot = await page.locator(".spot").evaluate((el) => {
     const cs = getComputedStyle(el);
     return { pos: cs.position, bg: cs.backgroundImage, pe: cs.pointerEvents };
@@ -160,7 +172,7 @@ test("animations run even when the OS asks for reduced motion (Windows animation
   await page.mouse.move(400, 300);
   await expect(page.locator(".spot")).toBeVisible();
   await expect(page.locator(".grid-lit")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--mx"))).toBe("400px");
+  await expect.poll(() => page.locator(".spot").evaluate((el) => { const r = el.getBoundingClientRect(); return Math.round(r.left + r.width / 2); })).toBe(400);
   // hovers ease instead of snapping
   expect(await page.locator(".card").first().evaluate((el) => getComputedStyle(el).transitionDuration)).toContain("0.25s");
   // the skill cards drift
@@ -214,20 +226,20 @@ for (const [w, h] of [[844, 390], [1024, 768], [1440, 900], [1920, 1080]])
     expect(Math.abs(start.x)).toBeLessThan(2);
     expect(start.cardBottom).toBeLessThanOrEqual(h);
     await scrollBy(300);
+    // the cards glide to their place; under load that takes longer than one fixed wait
+    await expect.poll(async () => (await read()).x, { timeout: 4000 }).toBeLessThan(-250);
     const mid = await read();
     expect(mid.y).toBe(start.y);
-    expect(mid.x).toBeLessThan(-250);
     // to the end: still locked, last card fully clear of the 56px edge fade
     const rest = await page.evaluate(() => document.querySelector("#skill-stage")!.getBoundingClientRect().bottom - document.querySelector(".skill-pin")!.getBoundingClientRect().bottom);
     await scrollBy(Math.floor(rest) - 2);
-    const end = await read();
-    expect(end.y).toBe(start.y);
-    expect(end.room).toBeGreaterThanOrEqual(56);
+    await expect.poll(async () => (await read()).room, { timeout: 4000 }).toBeGreaterThanOrEqual(56);
+    expect((await read()).y).toBe(start.y);
     // only now does the page move on, and scrolling back brings the cards back
     await scrollBy(200);
     expect((await read()).y).toBeLessThan(start.y - 150);
     await scrollBy(-200 - Math.floor(rest) - 298);
-    expect(Math.abs((await read()).x)).toBeLessThan(5);
+    await expect.poll(async () => Math.abs((await read()).x), { timeout: 4000 }).toBeLessThan(5);
   });
 
 test("a link straight to Education lands on it, past the held Skills section", async ({ page }) => {

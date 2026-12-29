@@ -42,6 +42,10 @@ const rootV3 = {
     const v2 = bundle['index.html']
     const v3 = bundle['v3/index.html']
     if (!v2 || !v3) return
+    // Preload the headline font so the hero text paints in its own face sooner on slow phones.
+    const font = Object.keys(bundle).find((f) => /schibsted-grotesk-latin-wght-normal.*\.woff2$/.test(f))
+    if (font && typeof v3.source === 'string')
+      v3.source = v3.source.replace('</title>', `</title>\n    <link rel="preload" href="/${font}" as="font" type="font/woff2" crossorigin />`)
     const v2Source = v2.source
     delete bundle['index.html']
     this.emitFile({ type: 'asset', fileName: 'v2/index.html', source: v2Source })

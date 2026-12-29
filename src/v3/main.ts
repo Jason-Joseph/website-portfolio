@@ -9,7 +9,7 @@ import "./styles/hero.css";
 import "./styles/sections.css";
 import content from "../content";
 import { createPanel } from "./panel";
-import { initEffects, initLightGate } from "./effects";
+import { initEffects, initLightGate, initReveal } from "./effects";
 import { initConsole } from "./console";
 import { initChart } from "./chart";
 import { initSkills } from "./skills";
@@ -39,4 +39,5 @@ if (hero) {
 if (work) safeInit("chart", () => initChart(work));
 safeInit("feature", initFeature);
 safeInit("skills", initSkills);
+safeInit("reveal", () => initReveal());
 safeInit("contact", initContact);

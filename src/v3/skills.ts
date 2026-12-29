@@ -6,7 +6,7 @@ const FADE_PX = 56;
 const NAV_CLEAR_PX = 96;
 const BOTTOM_CLEAR_PX = 16;
 /** A short rest on the last card before the page lets go. */
-const HOLD_PX = 120;
+const HOLD_PX = 200;
 /** Share of the remaining distance covered per frame, so stepped mouse wheels still glide. */
 const GLIDE = 0.2;
 const SNAP_PX = 0.3;
@@ -15,6 +15,14 @@ const MOBILE = "(max-width: 720px)";
 export const DEPTH_PX = 24;
 /** The backdrop light moves at this share of the cards' speed. */
 export const LIGHT_RATE = 0.4;
+
+/** The section fades over this share of the screen height once the page lets go. */
+const EXIT_SHARE = 0.25;
+
+/** 0 while held; rises to 1 as the released section travels `past` px up the screen. */
+export function exitFade(past: number, viewH: number): number {
+  return past <= 0 ? 0 : Math.min(1, past / (viewH * EXIT_SHARE));
+}
 
 /** The inner layer's lag behind its card: 0 at the start, DEPTH_PX once the row has travelled all the way. */
 export function depthShift(offset: number, travel: number): number {
@@ -58,7 +66,12 @@ export function initSkills(): void {
 
   const frame = (): void => {
     queued = false;
-    const target = slideOffset(stage.getBoundingClientRect().top, top, travel);
+    const box = stage.getBoundingClientRect();
+    const target = slideOffset(box.top, top, travel);
+    // Once released, the section dims and sinks back a touch, so Education arrives into calm space.
+    const fade = travel ? exitFade(top + pin.offsetHeight - box.bottom, window.innerHeight) : 0;
+    pin.style.opacity = fade ? (1 - 0.75 * fade).toFixed(3) : "";
+    pin.style.transform = fade ? `scale(${(1 - 0.03 * fade).toFixed(4)})` : "";
     x = Math.abs(target - x) < SNAP_PX ? target : x + (target - x) * GLIDE;
     row.style.transform = travel ? `translate3d(${x.toFixed(1)}px,0,0)` : "";
     // Parallax: content lags its glass, and the light behind drifts slower than the cards.

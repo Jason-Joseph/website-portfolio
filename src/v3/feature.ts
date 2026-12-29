@@ -44,6 +44,9 @@ export function initFeature(): void {
       }
     }),
   );
+  document.querySelector<HTMLButtonElement>("#feature-play")?.addEventListener("click", () => {
+    film.play().catch((err: unknown) => console.error("[v3] film failed to play", err));
+  });
   film.addEventListener("timeupdate", paint);
   film.addEventListener("seeked", paint);
 }

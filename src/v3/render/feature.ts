@@ -22,8 +22,8 @@ export function renderFeature(c: Content): string {
     <p class="kicker"><span>${esc(p.index)}</span><i aria-hidden="true"></i>Featured build</p>
     <h3>${esc(f.title)}</h3>
     <p class="lede">${esc(p.descriptionV3 ?? p.description)}</p>
+    <div class="feature-ctas"><a class="btn btn-solid magnetic" href="${esc(p.link)}">Ask me for a demo</a><button type="button" class="btn btn-ghost" id="feature-play"><span class="play" aria-hidden="true"></span>Watch the film · ${clock(f.length)}</button></div>
     <ol class="chapters" aria-label="Jump to a part of the film">${f.chapters.map(chapter).join("")}</ol>
-    <div class="feature-foot"><span class="stack">${esc(f.stack)}</span><a class="btn btn-solid magnetic" href="${esc(p.link)}">Ask me for a demo</a></div>
   </div>
 </article>`;
 }

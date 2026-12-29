@@ -19,3 +19,14 @@ test("the light goes out over content and comes back over the background", async
   over("main");
   expect(document.documentElement.classList.contains("over-content")).toBe(false);
 });
+
+test("sections reveal at once where there is no IntersectionObserver", async () => {
+  const { initReveal } = await import("../../src/v3/effects");
+  document.body.innerHTML = '<section id="education"></section>';
+  const saved = globalThis.IntersectionObserver;
+  // @ts-expect-error simulate an old browser
+  delete globalThis.IntersectionObserver;
+  initReveal();
+  expect(document.getElementById("education")!.classList.contains("in")).toBe(true);
+  globalThis.IntersectionObserver = saved;
+});
