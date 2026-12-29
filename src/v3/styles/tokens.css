@@ -6,9 +6,9 @@
   --mute: #6b6f78;
   --hair: rgba(255, 255, 255, 0.08);
   --hair-2: rgba(255, 255, 255, 0.14);
-  --glow: 154, 182, 255; /* the one accent light */
-  --serif: "Instrument Serif", Georgia, serif;
-  --sans: "Inter", system-ui, sans-serif;
+  --glow: 214, 218, 224; /* the one light: a cool silver, so the page stays monochrome */
+  --serif: "Schibsted Grotesk Variable", system-ui, sans-serif; /* headlines: same family, set heavier and tighter */
+  --sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --pad: clamp(20px, 4vw, 48px);

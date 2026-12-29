@@ -1,5 +1,5 @@
 import type { Content } from "./esc";
-import { renderNav, renderFooter } from "./chrome";
+import { renderBoot, renderNav, renderFooter } from "./chrome";
 import { renderHero } from "./hero";
 import { renderProfile, renderExperience, renderSkills, renderEducation, renderContact } from "./sections";
 import { renderWork } from "./work";
@@ -16,7 +16,8 @@ export function renderPage(c: Content): string {
     renderContact(c),
   ];
   return [
-    `<div class="grid" aria-hidden="true"></div><div class="grid-lit" aria-hidden="true"></div><div class="spot" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>`,
+    renderBoot(),
+    `<div class="drift" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid" aria-hidden="true"></div><div class="grid-lit" aria-hidden="true"></div><div class="spot" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>`,
     renderNav(c),
     `<main id="top">${sections.join("\n")}</main>`,
     renderFooter(c),

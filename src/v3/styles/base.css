@@ -33,6 +33,40 @@ html.over-content .grid-lit, html.over-content .spot { opacity: 0; }
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
+/* Slow-drifting silver light behind everything: depth without colour (one 20 s loop). */
+.drift { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+/* Soft edges come from the gradient itself: no blur filter, so it costs almost nothing to animate. */
+.drift i { position: absolute; border-radius: 50%; will-change: transform; animation: drift 20s ease-in-out infinite alternate; }
+.drift i:nth-child(1) { width: 46vw; height: 38vw; left: -10vw; top: -14vw; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), transparent); }
+.drift i:nth-child(2) { width: 40vw; height: 34vw; right: -12vw; top: 30vh; background: radial-gradient(closest-side, rgba(185, 190, 198, 0.08), transparent); animation-duration: 26s; animation-delay: -8s; }
+.drift i:nth-child(3) { width: 50vw; height: 30vw; left: 20vw; bottom: -18vw; background: radial-gradient(closest-side, rgba(214, 218, 224, 0.06), transparent); animation-duration: 32s; animation-delay: -14s; }
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6vw, 4vh, 0) scale(1.12); } }
+
+/* ---------- loading screen (boot.ts) ---------- */
+/* Shown only when the head script adds html.booting, so without JS the page simply appears. */
+.boot { display: none; }
+html.booting .boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(40% 40% at 50% 50%, rgba(255, 255, 255, 0.05), transparent 70%), var(--bg); transition: opacity 0.6s var(--out) 0.1s; }
+html.booting { overflow: hidden; }
+/* After animbits' Morphing Loader: rounded square to circle, turning and breathing, every 2 s. */
+.boot-tile { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 20%;
+  background: linear-gradient(135deg, #e9ebee, #6e737b 45%, #1b1c20); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 10px 40px rgba(255, 255, 255, 0.1);
+  animation: morph 2s ease-in-out infinite; }
+.boot-mark { display: grid; place-items: center; width: 52%; height: 52%; color: #fff; animation: counter 2s ease-in-out infinite; }
+.boot-mark svg { width: 100%; height: 100%; }
+@keyframes morph {
+  0%, 100% { border-radius: 20%; transform: rotate(0deg) scale(1); }
+  25% { border-radius: 50%; transform: rotate(90deg) scale(1.2); }
+  50% { border-radius: 20%; transform: rotate(180deg) scale(1); }
+  75% { border-radius: 50%; transform: rotate(270deg) scale(1.2); }
+}
+/* The mark turns back as the tile turns, so it always reads upright. */
+@keyframes counter { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-90deg); } 50% { transform: rotate(-180deg); } 75% { transform: rotate(-270deg); } }
+html.boot-out .boot { opacity: 0; }
+html.boot-out .boot-tile { animation: none; border-radius: 22%; transform: var(--fly, scale(0.2)); opacity: 0.4; transition: transform 0.6s var(--out), opacity 0.6s; }
+html.boot-out .boot-mark { animation: none; }
+/* The hero's word-by-word entrance waits until the loading screen lifts. */
+html.booting:not(.boot-out) .hero .w { animation-play-state: paused; }
+
 /* ---------- nav ---------- */
 nav {
   position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between;

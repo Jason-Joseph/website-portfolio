@@ -15,21 +15,21 @@ test("bars are labelled buttons on a zero baseline", () => {
   expect(h).not.toContain("<table");
 });
 
-test("work lists five cards in content order, none hidden", () =>
+test("work lists four cards in content order; Kaching has its own feature block", () =>
   expect(pickWork(content.projects).map((p) => p.title)).toEqual([
     "Superstore Sales & Profit Analysis",
     "Customer Retention Analytics",
     "This Portfolio Site",
     "Unfold — A Conversation Card Game",
-    "Kaching — Telegram Budget Tracker",
   ]));
 
-test("work opens on the flight block, then the cards", () => {
+test("work opens on the flight block, then the Kaching film, then the cards two by two", () => {
   const h = renderWork(content);
-  expect(h.indexOf('id="signal"')).toBeLessThan(h.indexOf('class="card '));
-  expect(h.match(/class="card /g)).toHaveLength(5);
-  expect(h.match(/span-2/g)).toHaveLength(3);
-  expect(h.match(/span-3/g)).toHaveLength(2);
+  expect(h.indexOf('id="signal"')).toBeLessThan(h.indexOf('id="feature"'));
+  expect(h.indexOf('id="feature"')).toBeLessThan(h.indexOf('class="card '));
+  expect(h.match(/class="card /g)).toHaveLength(4);
+  expect(h).not.toMatch(/span-2/);
+  expect(h.match(/span-3/g)).toHaveLength(4);
   expect(h).not.toMatch(/Agentic OS|Vehicle Price|Churn Clustering/);
   expect(h).not.toContain('class="more"');
 });
@@ -54,9 +54,22 @@ test("portfolio card uses v3 copy and never the v2 cover", () => {
   expect(html).not.toContain("portfolio-cover.webp");
 });
 
-test("card images offer the full-size image for wide cards and sharp screens", () => {
+test("card images offer the full-size image for sharp screens", () => {
   const h = renderWork(content);
-  expect(h).toContain('srcset="/thumbs/kaching-cover.webp 384w, /projects/kaching-cover.jpg 960w"');
+  expect(h).toContain('srcset="/thumbs/superstore_correlation.webp 384w, /projects/superstore_correlation.png 960w"');
   expect(h).toContain('sizes="(max-width: 900px) 100vw, 540px"');
-  expect(h).toContain('sizes="(max-width: 900px) 100vw, 360px"');
+});
+
+test("the Kaching feature plays its film only on request, with chapters to jump to", () => {
+  const h = renderWork(content);
+  const kaching = content.projects.find((p) => p.featureV3)!;
+  expect(h).toContain('<video id="feature-film" controls playsinline preload="none" poster="/media/kaching-poster.webp"');
+  expect(h).toContain('<source src="/media/kaching-demo.mp4" type="video/mp4">');
+  expect(h.match(/<button type="button" class="chapter[^"]*" data-t="/g)).toHaveLength(4);
+  for (const t of [3, 13, 24, 34]) expect(h).toContain(`data-t="${t}"`);
+  expect(h).toContain("<h3>Kaching</h3>");
+  expect(h).toContain(kaching.descriptionV3);
+  expect(h).toContain(`href="${kaching.link}"`);
+  expect(h).toContain("Ask me for a demo");
+  expect(h).not.toContain("Telegram Budget Tracker");
 });

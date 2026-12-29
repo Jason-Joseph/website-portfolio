@@ -1,6 +1,6 @@
 import content from "../../src/content";
 import { renderSkills } from "../../src/v3/render/sections";
-import { pinTop, slideOffset, slideTravel } from "../../src/v3/skills";
+import { pinTop, slideOffset, slideTravel, depthShift } from "../../src/v3/skills";
 
 test("travel is the overflow plus padding, and nothing when the row already fits", () => {
   expect(slideTravel(1680, 1080)).toBe(648);
@@ -22,15 +22,36 @@ test("the held section is centred, clear of the nav, and never cuts the cards of
 
 test("skills render as five numbered cards in one row", () => {
   const h = renderSkills(content);
-  expect(h.match(/class="skill-card"/g)).toHaveLength(5);
-  expect(h).toContain('<span class="n">01</span>');
-  expect(h).toContain('<span class="n">05</span>');
+  expect(h.match(/class="skill-card glass"/g)).toHaveLength(5);
+  expect(h).toContain('<span class="n">01 / 05</span>');
+  expect(h).toContain('<span class="n">05 / 05</span>');
   expect(h).toContain('<div class="skill-track"><div class="skill-row" id="skill-row">');
   expect(h.match(/<h3/g)).toHaveLength(5);
 });
 
-test("every skill card carries its category icon, decorative only", () => {
+test("every skill card has one category icon in its footer, decorative only", () => {
   const h = renderSkills(content);
-  expect(h.match(/<span class="ico" aria-hidden="true"><svg/g)).toHaveLength(5);
-  expect(h.match(/<svg class="mark-bg" aria-hidden="true"/g)).toHaveLength(5);
+  expect(h.match(/<footer class="skill-foot"><span class="ico" aria-hidden="true"><svg/g)).toHaveLength(5);
+  expect(h).not.toContain("mark-bg");
+});
+
+test("each card's bar shows its true share of the 21 listed skills, with an item count", () => {
+  const total = content.skills.reduce((n, s) => n + s.items.length, 0);
+  expect(total).toBe(21);
+  const h = renderSkills(content);
+  expect(h).toContain(`--share:${(5 / 21) * 100}%`);
+  expect(h).toContain('<span class="share-n">5 / 21</span>');
+  expect(h).toContain('<span class="pill">5 tools</span>');
+  expect(h).toContain('<span class="pill">6 skills</span>');
+  expect(h).toContain('<span class="pill">2 languages</span>');
+});
+
+test("card content sits on its own layer so it can move against the card", () =>
+  expect(renderSkills(content).match(/<div class="skill-depth">/g)).toHaveLength(5));
+
+test("inner layers lag the cards by up to 24px, and the backdrop light drifts at 0.4x", () => {
+  expect(depthShift(0, 648)).toBe(0);
+  expect(depthShift(-648, 648)).toBe(24);
+  expect(depthShift(-324, 648)).toBe(12);
+  expect(depthShift(-100, 0)).toBe(0);
 });

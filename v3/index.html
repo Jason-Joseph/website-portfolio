@@ -9,6 +9,8 @@
     <meta name="theme-color" content="#08090b" />
     <link rel="icon" type="image/svg+xml" href="/jjt-icon.svg" />
     <link rel="apple-touch-icon" href="/jjt-touch-icon.png" />
+    <!-- First view of a visit shows the loading screen (boot.ts lifts it; this timer is the fallback if JS fails). -->
+    <script>try{if(sessionStorage.getItem("jjt-boot")===null){var d=document.documentElement;d.classList.add("booting");setTimeout(function(){d.classList.remove("booting")},2400)}}catch(e){}</script>
   </head>
   <body>
     <!--v3:page-->

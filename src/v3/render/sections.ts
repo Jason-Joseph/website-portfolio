@@ -64,14 +64,25 @@ const FALLBACK_ICON = '<circle cx="7" cy="7" r="1.5"/><circle cx="17" cy="7" r="
 const svg = (paths: string, cls = ""): string =>
   `<svg${cls ? ` class="${cls}"` : ""} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 
+/** What a card's items are called in its count pill. */
+const SKILL_UNITS: Record<string, string> = { Analytics: "skills", Languages: "languages" };
+const pad2 = (n: number): string => String(n).padStart(2, "0");
+
+/**
+ * Glass cards after the Course Design Cards reference: number and menu dots, title, list, a bar,
+ * then a footer with one category icon and a count. The bar is the card's true share of every
+ * skill listed, so no proficiency score is invented. `.skill-depth` moves against the card (skills.ts).
+ */
 export function renderSkills(c: Content): string {
+  const total = c.skills.reduce((n, s) => n + s.items.length, 0);
   const cards = c.skills
-    .map(
-      (s, i) =>
-        `<article class="skill-card">${svg(SKILL_ICONS[s.category] ?? FALLBACK_ICON, "mark-bg")}<div class="skill-head"><span class="ico" aria-hidden="true">${svg(SKILL_ICONS[s.category] ?? FALLBACK_ICON)}</span><span class="n">${String(i + 1).padStart(2, "0")}</span></div><h3>${esc(s.category)}</h3><ul class="tags">${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></article>`,
-    )
+    .map((s, i) => {
+      const n = s.items.length;
+      const unit = n === 1 ? (SKILL_UNITS[s.category] ?? "tools").replace(/s$/, "") : (SKILL_UNITS[s.category] ?? "tools");
+      return `<article class="skill-card glass"><div class="skill-depth"><div class="skill-head"><span class="n">${pad2(i + 1)} / ${pad2(c.skills.length)}</span><span class="dots" aria-hidden="true">⋮</span></div><h3>${esc(s.category)}</h3><ul class="skill-list">${s.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><div class="share" style="--share:${(n / total) * 100}%"><span>Toolkit</span><i aria-hidden="true"></i><span class="share-n">${n} / ${total}</span></div></div><footer class="skill-foot"><span class="ico" aria-hidden="true">${svg(SKILL_ICONS[s.category] ?? FALLBACK_ICON)}</span><span class="pill">${n} ${unit}</span></footer></article>`;
+    })
     .join("");
-  return `<section class="sec" id="skills"><div id="skill-stage"><div class="skill-pin">${sectionLabel("skills")}<h2>Skills</h2><div class="skill-track"><div class="skill-row" id="skill-row">${cards}</div></div></div></div></section>`;
+  return `<section class="sec" id="skills"><div id="skill-stage"><div class="skill-light" aria-hidden="true"></div><div class="skill-pin">${sectionLabel("skills")}<h2>Skills</h2><div class="skill-track"><div class="skill-row" id="skill-row">${cards}</div></div></div></div></section>`;
 }
 
 export function renderEducation(c: Content): string {

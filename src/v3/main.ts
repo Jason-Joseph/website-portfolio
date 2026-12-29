@@ -1,10 +1,6 @@
 // v3 entry. The page markup is already in the HTML (baked by the prefillV3
 // Vite plugin); this module only loads fonts and styles and adds behaviour.
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./styles/tokens.css";
@@ -18,6 +14,8 @@ import { initConsole } from "./console";
 import { initChart } from "./chart";
 import { initSkills } from "./skills";
 import { initContact } from "./contact";
+import { initFeature } from "./feature";
+import { initBoot } from "./boot";
 import { safeInit } from "./safe";
 
 // The page is complete as baked HTML; each enhancement below runs on its own, so one failing never stops the rest.
@@ -28,6 +26,7 @@ const hero = document.querySelector<HTMLElement>(".hero");
 const work = document.querySelector<HTMLElement>("#work");
 const reportAsync = (name: string) => (err: unknown) => console.error(`[v3] ${name} failed`, err);
 
+safeInit("boot", initBoot);
 safeInit("effects", () => initEffects());
 safeInit("light gate", initLightGate);
 if (hero) {
@@ -38,5 +37,6 @@ if (hero) {
   });
 }
 if (work) safeInit("chart", () => initChart(work));
+safeInit("feature", initFeature);
 safeInit("skills", initSkills);
 safeInit("contact", initContact);

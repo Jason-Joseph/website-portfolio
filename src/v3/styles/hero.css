@@ -7,8 +7,10 @@
 .eyebrow { position: relative; display: inline-flex; align-items: center; gap: 10px; font: 400 12px/1.3 var(--mono); color: var(--soft); padding: 8px 14px; border: 1px solid var(--hair); border-radius: 999px; background: rgba(255, 255, 255, 0.02); }
 .eyebrow b { flex: none; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--glow)); box-shadow: 0 0 10px rgb(var(--glow)); }
 
-h1 { position: relative; font: 400 clamp(52px, 8.4vw, 124px)/0.98 var(--serif); letter-spacing: -0.025em; margin: 26px auto 0; max-width: 1100px; color: var(--ink); }
-h1 em { font-style: italic; }
+h1 { position: relative; font: 600 clamp(46px, 7.4vw, 112px)/0.98 var(--serif); letter-spacing: -0.045em; margin: 26px auto 0; max-width: 1100px; color: var(--ink); }
+/* Second line: same weight, a silver gradient instead of an italic. */
+h1 em { font-style: normal; }
+h1 em .w { background-image: linear-gradient(100deg, #7d828b, #c4c7cd 50%, #6b6f78); }
 /* Gradient lives on each word: the per-word blur/transform layers break a parent-level text clip. */
 h1 .w {
   display: inline-block; padding-bottom: 0.06em;
@@ -59,7 +61,7 @@ h1 .w {
 .row { display: grid; grid-template-columns: 200px 1fr auto; align-items: baseline; gap: 20px; padding: 14px; border-radius: 10px; opacity: 0; transform: translateY(6px); transition: opacity 0.5s var(--out), transform 0.5s var(--out), background 0.3s; }
 .row.on { opacity: 1; transform: none; }
 .row:hover { background: rgba(255, 255, 255, 0.04); }
-.row .num { font: 400 40px/1 var(--serif); letter-spacing: -0.01em; }
+.row .num { font: 600 36px/1 var(--serif); letter-spacing: -0.035em; }
 .row .lbl { color: var(--soft); font-size: 15px; }
 .row .src { font: 400 11px/1 var(--mono); color: var(--mute); }
 /* Word answers (roles, tools, degrees) sit smaller than figures so long ones stay on a line or two. */

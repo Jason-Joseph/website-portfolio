@@ -1,5 +1,29 @@
 import { test, expect } from "@playwright/test";
 
+// The loading screen plays once per visit; every test but the one about it starts as a returning view.
+test.beforeEach(async ({ page }, info) => {
+  if (!info.title.startsWith("the loading screen")) await page.addInitScript(() => sessionStorage.setItem("jjt-boot", "1"));
+});
+
+test("the loading screen shows the JJT tile, then lifts within 2 s and plays only once", async ({ page }) => {
+  await page.goto("/v3/");
+  await expect(page.locator("#boot")).toBeVisible();
+  await expect(page.locator("#boot .boot-tile svg")).toBeVisible();
+  await expect(page.locator("#boot")).toBeHidden({ timeout: 2500 });
+  await page.reload();
+  await expect(page.locator("#boot")).toBeHidden();
+});
+
+test("the Kaching film waits for a click, and a chapter jumps to its part", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/v3/");
+  const film = page.locator("#feature-film");
+  expect(await film.evaluate((v: HTMLVideoElement) => v.readyState)).toBe(0);
+  await page.locator('#feature .chapter[data-t="24"]').click();
+  await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(24);
+  await expect(page.locator('#feature .chapter[data-t="24"]')).toHaveClass(/on/);
+});
+
 test("v3 renders fully without JavaScript", async ({ browser }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("/v3/");
@@ -216,6 +240,8 @@ test("the cursor light never shows through a card or behind content", async ({ p
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/v3/");
   const lit = () => page.locator(".grid-lit").evaluate((el) => Number(getComputedStyle(el).opacity));
+  // The ambient drift is a separate, always-moving layer: hold it still so only the cursor light is compared.
+  await page.addStyleTag({ content: ".drift { display: none }" });
   for (const sel of [".profile-body", ".job", ".flight", ".card", ".skill-card", ".edu"]) {
     const el = page.locator(sel).first();
     await el.evaluate((n) => n.scrollIntoView({ block: "center", behavior: "instant" }));

@@ -11,6 +11,15 @@ const HOLD_PX = 120;
 const GLIDE = 0.2;
 const SNAP_PX = 0.3;
 const MOBILE = "(max-width: 720px)";
+/** How far each card's content slides against the card over the whole run, for depth. */
+export const DEPTH_PX = 24;
+/** The backdrop light moves at this share of the cards' speed. */
+export const LIGHT_RATE = 0.4;
+
+/** The inner layer's lag behind its card: 0 at the start, DEPTH_PX once the row has travelled all the way. */
+export function depthShift(offset: number, travel: number): number {
+  return travel && offset ? Math.round((-offset / travel) * DEPTH_PX * 100) / 100 : 0;
+}
 
 /** How far the row must slide to show its last card; 0 when every card already fits. */
 export function slideTravel(rowW: number, visibleW: number): number {
@@ -39,6 +48,7 @@ export function initSkills(): void {
   const track = stage?.querySelector<HTMLElement>(".skill-track");
   const row = stage?.querySelector<HTMLElement>("#skill-row");
   if (!stage || !pin || !track || !row) return;
+  const light = stage.querySelector<HTMLElement>(".skill-light");
 
   const mobile = typeof window.matchMedia === "function" ? window.matchMedia(MOBILE) : null;
   let travel = 0;
@@ -51,6 +61,9 @@ export function initSkills(): void {
     const target = slideOffset(stage.getBoundingClientRect().top, top, travel);
     x = Math.abs(target - x) < SNAP_PX ? target : x + (target - x) * GLIDE;
     row.style.transform = travel ? `translate3d(${x.toFixed(1)}px,0,0)` : "";
+    // Parallax: content lags its glass, and the light behind drifts slower than the cards.
+    row.style.setProperty("--depth", `${depthShift(x, travel)}px`);
+    if (light) light.style.transform = travel ? `translate3d(${(x * LIGHT_RATE).toFixed(1)}px,0,0)` : "";
     if (x !== target) request();
   };
   const request = (): void => {
@@ -67,6 +80,16 @@ export function initSkills(): void {
     request();
   };
 
+  // Phones swipe natively: the same inner shift follows the swipe.
+  track.addEventListener(
+    "scroll",
+    () => {
+      if (!mobile?.matches) return;
+      const max = track.scrollWidth - track.clientWidth;
+      row.style.setProperty("--depth", `${depthShift(-track.scrollLeft, max)}px`);
+    },
+    { passive: true },
+  );
   window.addEventListener("scroll", request, { passive: true });
   window.addEventListener("resize", measure);
   // Fonts arriving late change the section's height.

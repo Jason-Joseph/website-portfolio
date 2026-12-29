@@ -86,6 +86,23 @@ export interface ProjectItem {
   imageV3?: string;
   /** Hidden from the v3 page only; v2 still lists it. */
   hideV3?: boolean;
+  /** v3 shows this project as its own film block instead of a card. */
+  featureV3?: FeatureV3;
+}
+
+export interface FeatureChapter {
+  /** Seconds into the film where the chapter starts. */
+  t: number;
+  title: string;
+  note?: string;
+}
+
+export interface FeatureV3 {
+  title: string;
+  film: string;
+  poster: string;
+  stack: string;
+  chapters: FeatureChapter[];
 }
 
 export interface Contact {
@@ -369,13 +386,27 @@ export const content = {
     {
       index: "06",
       title: "Kaching — Telegram Budget Tracker",
-      description:
-        "A Telegram-first expense tracker: message the bot in plain language, AI parses the spend, and a live web dashboard keeps the running picture. Built for Singapore daily spending. Ask me for a demo.",
-      tags: ["Claude Code", "Next.js", "Telegram"],
-      link: "mailto:jjtjiadi02@gmail.com?subject=Kaching%20demo",
-      image: "/projects/kaching-cover.jpg",
-      imageAlt: "Kaching — Telegram-first expense tracking",
-      kind: "ai",
+    description:
+      "A Telegram-first expense tracker: message the bot in plain language, AI parses the spend, and a live web dashboard keeps the running picture. Built for Singapore daily spending. Ask me for a demo.",
+    tags: ["Claude Code", "Next.js", "Telegram"],
+    link: "mailto:jjtjiadi02@gmail.com?subject=Kaching%20demo",
+    image: "/projects/kaching-cover.jpg",
+    imageAlt: "Kaching — Telegram-first expense tracking",
+    kind: "ai",
+    descriptionV3:
+      "Kaching turns everyday spending into a clear picture of the month. Log a purchase in any of 30 currencies, split the bill with friends, then replay the month as a short wrap. Designed and built by Jason with Claude Code, made for the phone first.",
+    featureV3: {
+      title: "Kaching",
+      film: "/media/kaching-demo.mp4",
+      poster: "/media/kaching-poster.webp",
+      stack: "Next.js · Supabase · Claude Code",
+      chapters: [
+        { t: 3, title: "Your month at a glance", note: "What you spent and what's left, the moment you open it." },
+        { t: 13, title: "Pay in any currency" },
+        { t: 24, title: "Split it with friends" },
+        { t: 34, title: "Your month, wrapped" },
+      ],
+    },
     },
     {
       index: "07",
